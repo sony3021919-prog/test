@@ -76,27 +76,87 @@
       --danger-text: #e5534b;
     }
 
-    * {
-      box-sizing: border-box;
+    [data-theme="cobalt"] {
+      color-scheme: light;
+      --bg-canvas: #eef4ff;
+      --bg-card: #ffffff;
+      --bg-subtle: #f5f8ff;
+      --bg-hover: #e5eeff;
+      --text-primary: #102a43;
+      --text-muted: #486581;
+      --link-color: #0969da;
+      --border-color: #bfd7ff;
+      --focus-ring: #0969da;
+      --btn-primary-bg: #0969da;
+      --btn-primary-hover: #0550ae;
+      --btn-primary-text: #ffffff;
+      --badge-doing-bg: #dbeafe;
+      --badge-doing-text: #1d4ed8;
+      --badge-done-bg: #dcfce7;
+      --badge-done-text: #15803d;
+      --danger-bg: #fee2e2;
+      --danger-hover: #fecaca;
+      --danger-text: #b91c1c;
     }
 
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: var(--bg-canvas);
-      color: var(--text-primary);
-      line-height: 1.5;
+    [data-theme="nord"] {
+      color-scheme: dark;
+      --bg-canvas: #2e3440;
+      --bg-card: #3b4252;
+      --bg-subtle: #3b4252;
+      --bg-hover: #434c5e;
+      --text-primary: #eceff4;
+      --text-muted: #a3be8c;
+      --link-color: #88c0d0;
+      --border-color: #4c566a;
+      --focus-ring: #88c0d0;
+      --btn-primary-bg: #5e81ac;
+      --btn-primary-hover: #81a1c1;
+      --btn-primary-text: #ffffff;
+      --badge-doing-bg: rgba(136, 192, 208, 0.18);
+      --badge-doing-text: #88c0d0;
+      --badge-done-bg: rgba(163, 190, 140, 0.18);
+      --badge-done-text: #a3be8c;
+      --danger-bg: rgba(191, 97, 106, 0.2);
+      --danger-hover: rgba(191, 97, 106, 0.3);
+      --danger-text: #bf616a;
     }
 
-    .container {
-      max-width: 860px;
-      margin: 36px auto;
-      padding: 0 18px;
+    [data-theme="dracula"] {
+      color-scheme: dark;
+      --bg-canvas: #282a36;
+      --bg-card: #343746;
+      --bg-subtle: #343746;
+      --bg-hover: #44475a;
+      --text-primary: #f8f8f2;
+      --text-muted: #bd93f9;
+      --link-color: #8be9fd;
+      --border-color: #44475a;
+      --focus-ring: #bd93f9;
+      --btn-primary-bg: #238636;
+      --btn-primary-hover: #2ea043;
+      --btn-primary-text: #ffffff;
+      --badge-doing-bg: rgba(139, 233, 253, 0.16);
+      --badge-doing-text: #8be9fd;
+      --badge-done-bg: rgba(80, 250, 123, 0.16);
+      --badge-done-text: #50fa7b;
+      --danger-bg: rgba(255, 85, 85, 0.18);
+      --danger-hover: rgba(255, 85, 85, 0.28);
+      --danger-text: #ff5555;
     }
 
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 24px;
+    [data-theme="catppuccin"] {
+      color-scheme: dark;
+      --bg-canvas: #1e1e2e;
+      --bg-card: #24273a;
+      --bg-subtle: #24273a;
+      --bg-hover: #313244;
+      --text-primary: #cdd6f4;
+      --text-muted: #a6adc8;
+      --link-color: #89b4fa;
+      --border-color: #45475a;
+      --focus-ring: #89b4fa;
+      --btn-primary-bg: #238636;
+      --btn-primary-hover: #2ea043;
+      --btn-primary-text: #ffffff;
+      --badge-doing-bg: rgba(137, 18
