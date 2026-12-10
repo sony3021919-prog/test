@@ -7,7 +7,7 @@
   <title>Wee | 簡約任務看板</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root,
     [data-theme="light"] {
@@ -253,12 +253,11 @@
 
     body {
       margin: 0;
-      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      font-family: "Fredoka", "Zen Maru Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg-canvas);
       color: var(--text-primary);
-      line-height: 1.6;
-      letter-spacing: 0.005em;
+      line-height: 1.65;
+      letter-spacing: 0.02em;
     }
 
     .container {
@@ -277,17 +276,17 @@
 
     h1 {
       margin: 0 0 6px;
-      font-size: 1.75rem;
+      font-size: 1.85rem;
       font-weight: 700;
       line-height: 1.25;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.01em;
     }
 
     .subtitle {
       margin: 0;
       color: var(--text-muted);
-      font-size: 0.94rem;
-      font-weight: 400;
+      font-size: 0.96rem;
+      font-weight: 500;
     }
 
     .header-right {
@@ -299,10 +298,10 @@
 
     .theme-select {
       width: auto;
-      padding: 6px 10px;
-      font-size: 0.85rem;
+      padding: 6px 12px;
+      font-size: 0.86rem;
       font-weight: 500;
-      border-radius: 6px;
+      border-radius: 10px;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
       color: var(--text-primary);
@@ -311,7 +310,7 @@
     .space-link {
       flex: 0 0 auto;
       color: var(--link-color);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 600;
       text-decoration: none;
     }
@@ -331,7 +330,7 @@
     .panel {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 8px;
+      border-radius: 14px;
     }
 
     .stat-card {
@@ -340,17 +339,15 @@
 
     .stat-label {
       color: var(--text-muted);
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 500;
-      letter-spacing: 0.01em;
     }
 
     .stat-value {
       margin-top: 4px;
-      font-size: 1.65rem;
+      font-size: 1.7rem;
       font-weight: 700;
       line-height: 1.2;
-      letter-spacing: -0.025em;
       font-variant-numeric: tabular-nums;
     }
 
@@ -370,7 +367,7 @@
       display: block;
       margin-bottom: 6px;
       color: var(--text-muted);
-      font-size: 0.83rem;
+      font-size: 0.85rem;
       font-weight: 500;
     }
 
@@ -379,11 +376,11 @@
       width: 100%;
       padding: 9px 12px;
       border: 1px solid var(--border-color);
-      border-radius: 6px;
+      border-radius: 10px;
       background: var(--bg-canvas);
       color: var(--text-primary);
       font: inherit;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
     }
 
     input:focus,
@@ -396,15 +393,14 @@
     }
 
     button {
-      padding: 9px 16px;
+      padding: 9px 18px;
       border: 1px solid rgba(31, 35, 40, 0.15);
-      border-radius: 6px;
+      border-radius: 10px;
       background: var(--btn-primary-bg);
       color: var(--btn-primary-text);
       font: inherit;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 600;
-      letter-spacing: 0.01em;
       cursor: pointer;
     }
 
@@ -423,11 +419,11 @@
     }
 
     button.danger {
-      padding: 6px 10px;
+      padding: 6px 12px;
       border: 1px solid var(--border-color);
       background: var(--danger-bg);
       color: var(--danger-text);
-      font-size: 0.84rem;
+      font-size: 0.85rem;
     }
 
     button.danger:hover {
@@ -463,7 +459,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
     }
 
     th,
@@ -476,15 +472,14 @@
 
     th {
       color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
+      font-size: 0.82rem;
+      font-weight: 700;
       white-space: nowrap;
     }
 
     .task-title {
       font-weight: 600;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     .task-month {
@@ -494,11 +489,10 @@
 
     .badge {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      letter-spacing: 0.01em;
       white-space: nowrap;
     }
 
@@ -542,8 +536,8 @@
 
     .progress-label {
       color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 500;
+      font-size: 0.82rem;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
 
@@ -563,14 +557,14 @@
     textarea {
       width: 100%;
       min-height: 68px;
-      padding: 9px 11px;
+      padding: 9px 12px;
       border: 1px solid var(--border-color);
-      border-radius: 6px;
+      border-radius: 10px;
       background: var(--bg-canvas);
       color: var(--text-primary);
       font: inherit;
-      font-size: 0.88rem;
-      line-height: 1.55;
+      font-size: 0.9rem;
+      line-height: 1.6;
       resize: vertical;
     }
 
@@ -589,7 +583,7 @@
     .empty {
       padding: 28px 0;
       color: var(--text-muted);
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       text-align: center;
     }
 
@@ -1037,6 +1031,10 @@
       saveAndRender();
     });
 
+    saveAndRender();
+  </script>
+</body>
+</html>
     saveAndRender();
   </script>
 </body>
