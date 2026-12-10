@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Wee 簡約任務看板" />
   <title>Wee | 簡約任務看板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root,
     [data-theme="light"] {
@@ -241,12 +244,21 @@
       box-sizing: border-box;
     }
 
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
       background: var(--bg-canvas);
       color: var(--text-primary);
-      line-height: 1.5;
+      line-height: 1.6;
+      letter-spacing: 0.005em;
     }
 
     .container {
@@ -266,13 +278,16 @@
     h1 {
       margin: 0 0 6px;
       font-size: 1.75rem;
-      font-weight: 600;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
     }
 
     .subtitle {
       margin: 0;
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+      font-weight: 400;
     }
 
     .header-right {
@@ -286,6 +301,7 @@
       width: auto;
       padding: 6px 10px;
       font-size: 0.85rem;
+      font-weight: 500;
       border-radius: 6px;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
@@ -295,7 +311,7 @@
     .space-link {
       flex: 0 0 auto;
       color: var(--link-color);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       text-decoration: none;
     }
@@ -324,13 +340,18 @@
 
     .stat-label {
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
     }
 
     .stat-value {
       margin-top: 4px;
-      font-size: 1.6rem;
+      font-size: 1.65rem;
       font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
     }
 
     .panel {
@@ -349,19 +370,20 @@
       display: block;
       margin-bottom: 6px;
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: 0.83rem;
+      font-weight: 500;
     }
 
     input,
     select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border: 1px solid var(--border-color);
       border-radius: 6px;
       background: var(--bg-canvas);
       color: var(--text-primary);
       font: inherit;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     input:focus,
@@ -374,14 +396,15 @@
     }
 
     button {
-      padding: 10px 16px;
+      padding: 9px 16px;
       border: 1px solid rgba(31, 35, 40, 0.15);
       border-radius: 6px;
       background: var(--btn-primary-bg);
       color: var(--btn-primary-text);
       font: inherit;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 600;
+      letter-spacing: 0.01em;
       cursor: pointer;
     }
 
@@ -404,7 +427,7 @@
       border: 1px solid var(--border-color);
       background: var(--danger-bg);
       color: var(--danger-text);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     button.danger:hover {
@@ -440,7 +463,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     th,
@@ -453,16 +476,29 @@
 
     th {
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 600;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .task-title {
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .task-month {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .badge {
       display: inline-block;
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
+      letter-spacing: 0.01em;
       white-space: nowrap;
     }
 
@@ -481,7 +517,7 @@
       align-items: center;
       gap: 8px;
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .month-filter label {
@@ -507,6 +543,8 @@
     .progress-label {
       color: var(--text-muted);
       font-size: 0.8rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
 
     .form-notes {
@@ -531,12 +569,15 @@
       background: var(--bg-canvas);
       color: var(--text-primary);
       font: inherit;
+      font-size: 0.88rem;
+      line-height: 1.55;
       resize: vertical;
     }
 
     .inline-number {
       width: 78px;
       padding: 7px;
+      font-variant-numeric: tabular-nums;
     }
 
     .inline-note {
@@ -548,6 +589,7 @@
     .empty {
       padding: 28px 0;
       color: var(--text-muted);
+      font-size: 0.92rem;
       text-align: center;
     }
 
@@ -841,9 +883,9 @@
           const isDone = item.status === "done";
           return `
             <tr>
-              <td>${escapeHtml(item.title)}</td>
+              <td class="task-title">${escapeHtml(item.title)}</td>
               <td>${escapeHtml(item.category)}</td>
-              <td>${escapeHtml(item.month)}</td>
+              <td class="task-month">${escapeHtml(item.month)}</td>
               <td>
                 <input class="inline-number" type="number" min="0" max="100" step="5" value="${item.plannedProgress}" data-action="planned" data-id="${item.id}" aria-label="預定進度">
               </td>
@@ -996,10 +1038,6 @@
     });
 
     saveAndRender();
-  </script>
-</body>
-</html>
-</html>dRender();
   </script>
 </body>
 </html>
