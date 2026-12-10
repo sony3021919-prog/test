@@ -551,23 +551,6 @@
       text-align: center;
     }
 
-    details summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    pre.eval-preview {
-      margin: 12px 0 0;
-      padding: 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      background: var(--bg-canvas);
-      color: var(--text-primary);
-      font-size: 0.82rem;
-      overflow-x: auto;
-    }
-
     @media (max-width: 760px) {
       .container {
         margin: 24px auto;
@@ -713,17 +696,6 @@
         </table>
       </div>
     </section>
-
-    <section class="panel" aria-label="測試案例匯出">
-      <details>
-        <summary>測試案例（evals.json）預覽與匯出</summary>
-        <p class="subtitle" style="margin-top:8px;">將目前看板任務匯出為 <code>evals/evals.json</code>，方便用於技能評估與測試。</p>
-        <div class="row-actions" style="margin-top:10px;">
-          <button type="button" class="secondary" id="downloadEvalsBtn">下載 evals.json</button>
-        </div>
-        <pre class="eval-preview" id="evalsPreview"></pre>
-      </details>
-    </section>
   </main>
 
   <script>
@@ -798,7 +770,6 @@
       const nextTheme = ALLOWED_THEMES.includes(themeSelect.value) ? themeSelect.value : "light";
       document.documentElement.setAttribute("data-theme", nextTheme);
       localStorage.setItem(THEME_KEY, nextTheme);
-      evalsPreview.textContent = buildEvalsJson();
     });
 
     let items = loadItems();
@@ -814,7 +785,6 @@
     const monthInput = document.getElementById("monthInput");
     const monthFilter = document.getElementById("monthFilter");
     const tableBody = document.getElementById("tableBody");
-    const evalsPreview = document.getElementById("evalsPreview");
 
     monthInput.value = thisMonth;
     monthFilter.value = thisMonth;
@@ -829,22 +799,6 @@
       })[char]);
     }
 
-    function buildEvalsJson() {
-      return JSON.stringify(
-        {
-          skill_name: "wee-task-board",
-          evals: items.map((item, idx) => ({
-            id: idx + 1,
-            prompt: item.title,
-            expected_output: item.reviewReason || item.improvementReason || `完成任務「${item.title}」（進度 ${item.completedProgress}%）`,
-            files: []
-          }))
-        },
-        null,
-        2
-      );
-    }
-
     function saveAndRender() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -853,7 +807,6 @@
       }
       renderStats();
       renderTable();
-      evalsPreview.textContent = buildEvalsJson();
     }
 
     function renderStats() {
@@ -1040,16 +993,6 @@
         button.setAttribute("aria-pressed", String(button.dataset.filter === "all"));
       });
       saveAndRender();
-    });
-
-    document.getElementById("downloadEvalsBtn").addEventListener("click", () => {
-      const blob = new Blob([buildEvalsJson()], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "evals.json";
-      a.click();
-      URL.revokeObjectURL(url);
     });
 
     saveAndRender();
