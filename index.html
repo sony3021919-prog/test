@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Wee 簡約任務看板" />
   <title>Wee | 簡約任務看板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root,
     [data-theme="light"] {
@@ -243,16 +246,18 @@
 
     html {
       font-size: 18px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
       margin: 0;
-      font-family: "Arial Rounded MT Bold", "Varela Round", "PingFang TC", "Microsoft JhengHei UI", "Noto Sans TC", sans-serif;
+      font-family: "Fredoka", "Zen Maru Gothic", "Arial Rounded MT Bold", "Varela Round", "PingFang TC", "Microsoft JhengHei UI", "Noto Sans TC", sans-serif;
       font-size: 1.05rem;
       background: var(--bg-canvas);
       color: var(--text-primary);
       line-height: 1.7;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.025em;
     }
 
     .container {
@@ -271,16 +276,17 @@
 
     h1 {
       margin: 0 0 8px;
-      font-size: 2.25rem;
+      font-size: 2.3rem;
       font-weight: 700;
       line-height: 1.25;
-      letter-spacing: 0.015em;
+      letter-spacing: 0.02em;
     }
 
     .subtitle {
       margin: 0;
       color: var(--text-muted);
       font-size: 1.1rem;
+      font-weight: 500;
     }
 
     .header-right {
@@ -294,6 +300,7 @@
       width: auto;
       padding: 9px 16px;
       font-size: 0.98rem;
+      font-weight: 500;
       border-radius: 999px;
       border: 1.5px solid var(--border-color);
       background: var(--bg-card);
@@ -338,11 +345,12 @@
     .stat-label {
       color: var(--text-muted);
       font-size: 0.98rem;
+      font-weight: 500;
     }
 
     .stat-value {
       margin-top: 6px;
-      font-size: 2.05rem;
+      font-size: 2.1rem;
       font-weight: 700;
       line-height: 1.2;
       font-variant-numeric: tabular-nums;
@@ -365,6 +373,7 @@
       margin-bottom: 8px;
       color: var(--text-muted);
       font-size: 0.98rem;
+      font-weight: 500;
     }
 
     input,
