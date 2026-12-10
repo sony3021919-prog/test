@@ -3,11 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Wee 簡約任務看板 — 整合 UI/UX Pro Max 設計系統與 Skill Creator 迭代評估" />
+  <meta name="description" content="Wee 簡約任務看板" />
   <title>Wee | 簡約任務看板</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root,
     [data-theme="light"] {
@@ -17,7 +14,7 @@
       --bg-subtle: #f6f8fa;
       --bg-hover: #f3f4f6;
       --text-primary: #1f2328;
-      --text-muted: #59636e;
+      --text-muted: #656d76;
       --link-color: #0969da;
       --border-color: #d0d7de;
       --focus-ring: #0969da;
@@ -31,8 +28,6 @@
       --danger-bg: #ffebe9;
       --danger-hover: #ffd7d5;
       --danger-text: #cf222e;
-      --shadow-sm: 0 1px 2px rgba(31, 35, 40, 0.04);
-      --shadow-md: 0 4px 12px rgba(31, 35, 40, 0.06);
     }
 
     [data-theme="dark"] {
@@ -42,7 +37,7 @@
       --bg-subtle: #161b22;
       --bg-hover: #21262d;
       --text-primary: #e6edf3;
-      --text-muted: #8b949e;
+      --text-muted: #848d97;
       --link-color: #2f81f7;
       --border-color: #30363d;
       --focus-ring: #2f81f7;
@@ -56,8 +51,6 @@
       --danger-bg: rgba(248, 81, 73, 0.15);
       --danger-hover: rgba(248, 81, 73, 0.25);
       --danger-text: #f85149;
-      --shadow-sm: 0 1px 2px rgba(1, 4, 9, 0.35);
-      --shadow-md: 0 6px 16px rgba(1, 4, 9, 0.45);
     }
 
     [data-theme="dimmed"] {
@@ -81,8 +74,6 @@
       --danger-bg: rgba(229, 83, 75, 0.15);
       --danger-hover: rgba(229, 83, 75, 0.25);
       --danger-text: #e5534b;
-      --shadow-sm: 0 1px 2px rgba(15, 20, 25, 0.25);
-      --shadow-md: 0 6px 16px rgba(15, 20, 25, 0.35);
     }
 
     [data-theme="cobalt"] {
@@ -106,8 +97,6 @@
       --danger-bg: #fee2e2;
       --danger-hover: #fecaca;
       --danger-text: #b91c1c;
-      --shadow-sm: 0 1px 2px rgba(16, 42, 67, 0.05);
-      --shadow-md: 0 6px 16px rgba(9, 105, 218, 0.08);
     }
 
     [data-theme="nord"] {
@@ -131,8 +120,6 @@
       --danger-bg: rgba(191, 97, 106, 0.2);
       --danger-hover: rgba(191, 97, 106, 0.3);
       --danger-text: #bf616a;
-      --shadow-sm: 0 1px 2px rgba(24, 28, 36, 0.25);
-      --shadow-md: 0 6px 16px rgba(24, 28, 36, 0.35);
     }
 
     [data-theme="dracula"] {
@@ -156,8 +143,6 @@
       --danger-bg: rgba(255, 85, 85, 0.18);
       --danger-hover: rgba(255, 85, 85, 0.28);
       --danger-text: #ff5555;
-      --shadow-sm: 0 1px 2px rgba(20, 21, 28, 0.3);
-      --shadow-md: 0 6px 16px rgba(20, 21, 28, 0.42);
     }
 
     [data-theme="catppuccin"] {
@@ -181,8 +166,6 @@
       --danger-bg: rgba(243, 139, 168, 0.18);
       --danger-hover: rgba(243, 139, 168, 0.28);
       --danger-text: #f38ba8;
-      --shadow-sm: 0 1px 2px rgba(17, 17, 27, 0.32);
-      --shadow-md: 0 6px 16px rgba(17, 17, 27, 0.45);
     }
 
     [data-theme="solarized-light"] {
@@ -206,8 +189,6 @@
       --danger-bg: rgba(220, 50, 47, 0.16);
       --danger-hover: rgba(220, 50, 47, 0.26);
       --danger-text: #dc322f;
-      --shadow-sm: 0 1px 2px rgba(7, 54, 66, 0.06);
-      --shadow-md: 0 6px 16px rgba(7, 54, 66, 0.08);
     }
 
     [data-theme="rose-pine"] {
@@ -231,8 +212,6 @@
       --danger-bg: rgba(180, 99, 122, 0.16);
       --danger-hover: rgba(180, 99, 122, 0.26);
       --danger-text: #b4637a;
-      --shadow-sm: 0 1px 2px rgba(87, 82, 121, 0.05);
-      --shadow-md: 0 6px 16px rgba(87, 82, 121, 0.08);
     }
 
     [data-theme="monokai-pro"] {
@@ -256,8 +235,6 @@
       --danger-bg: rgba(255, 97, 136, 0.18);
       --danger-hover: rgba(255, 97, 136, 0.28);
       --danger-text: #ff6188;
-      --shadow-sm: 0 1px 2px rgba(15, 14, 16, 0.35);
-      --shadow-md: 0 6px 16px rgba(15, 14, 16, 0.45);
     }
 
     * {
@@ -266,15 +243,14 @@
 
     body {
       margin: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       background: var(--bg-canvas);
       color: var(--text-primary);
       line-height: 1.5;
-      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
-      max-width: 960px;
+      max-width: 920px;
       margin: 36px auto;
       padding: 0 18px;
     }
@@ -287,31 +263,9 @@
       margin-bottom: 24px;
     }
 
-    .title-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-
     h1 {
-      margin: 0;
+      margin: 0 0 6px;
       font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .skill-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
-      color: var(--text-muted);
-      font-size: 0.75rem;
       font-weight: 600;
     }
 
@@ -330,38 +284,29 @@
 
     .theme-select {
       width: auto;
-      padding: 7px 12px;
+      padding: 6px 10px;
       font-size: 0.85rem;
       border-radius: 6px;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
       color: var(--text-primary);
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
     }
 
     .space-link {
       flex: 0 0 auto;
-      padding: 6px 11px;
-      border-radius: 6px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
       color: var(--link-color);
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       font-weight: 600;
       text-decoration: none;
-      box-shadow: var(--shadow-sm);
-      transition: background-color 0.15s ease, transform 0.15s ease;
     }
 
     .space-link:hover {
-      background: var(--bg-hover);
-      transform: translateY(-1px);
+      text-decoration: underline;
     }
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
     }
@@ -370,47 +315,27 @@
     .panel {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+      border-radius: 8px;
     }
 
     .stat-card {
       padding: 16px;
     }
 
-    .stat-card:hover {
-      box-shadow: var(--shadow-md);
-      transform: translateY(-1px);
-    }
-
     .stat-label {
       color: var(--text-muted);
-      font-size: 0.82rem;
-      font-weight: 500;
+      font-size: 0.85rem;
     }
 
     .stat-value {
       margin-top: 4px;
-      font-size: 1.65rem;
+      font-size: 1.6rem;
       font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
     }
 
     .panel {
       margin-bottom: 20px;
       padding: 20px;
-    }
-
-    .panel-title {
-      margin: 0 0 14px;
-      font-size: 1rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
     }
 
     .form-grid {
@@ -424,52 +349,44 @@
       display: block;
       margin-bottom: 6px;
       color: var(--text-muted);
-      font-size: 0.82rem;
-      font-weight: 500;
+      font-size: 0.85rem;
     }
 
     input,
     select {
       width: 100%;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border: 1px solid var(--border-color);
       border-radius: 6px;
       background: var(--bg-canvas);
       color: var(--text-primary);
       font: inherit;
-      font-size: 0.92rem;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      font-size: 0.95rem;
     }
 
     input:focus,
     select:focus,
     textarea:focus,
     button:focus-visible,
-    a:focus-visible,
-    summary:focus-visible {
+    a:focus-visible {
       outline: 2px solid var(--focus-ring);
       outline-offset: 2px;
     }
 
     button {
-      padding: 9px 16px;
+      padding: 10px 16px;
       border: 1px solid rgba(31, 35, 40, 0.15);
       border-radius: 6px;
       background: var(--btn-primary-bg);
       color: var(--btn-primary-text);
       font: inherit;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.1s ease;
     }
 
     button:hover {
       background: var(--btn-primary-hover);
-    }
-
-    button:active {
-      transform: scale(0.98);
     }
 
     button.secondary {
@@ -487,7 +404,7 @@
       border: 1px solid var(--border-color);
       background: var(--danger-bg);
       color: var(--danger-text);
-      font-size: 0.84rem;
+      font-size: 0.85rem;
     }
 
     button.danger:hover {
@@ -508,7 +425,6 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      align-items: center;
     }
 
     .filter-button[aria-pressed="true"] {
@@ -517,21 +433,14 @@
       color: var(--badge-doing-text);
     }
 
-    .search-box {
-      min-width: 190px;
-      max-width: 240px;
-    }
-
     .table-wrap {
       overflow-x: auto;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
     }
 
     th,
@@ -542,39 +451,19 @@
       vertical-align: middle;
     }
 
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    tbody tr:hover {
-      background: var(--bg-hover);
-    }
-
     th {
-      background: var(--bg-subtle);
       color: var(--text-muted);
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      white-space: nowrap;
     }
 
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      display: inline-block;
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
-    }
-
-    .badge::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
     }
 
     .badge.doing {
@@ -592,21 +481,19 @@
       align-items: center;
       gap: 8px;
       color: var(--text-muted);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
 
     .month-filter label {
       margin-bottom: 0;
-      white-space: nowrap;
     }
 
     .month-filter input {
       width: auto;
-      padding: 7px 10px;
     }
 
     .progress-control {
-      min-width: 140px;
+      min-width: 130px;
     }
 
     .progress-control input[type="range"] {
@@ -615,27 +502,11 @@
       accent-color: var(--link-color);
       background: transparent;
       border: 0;
-      cursor: pointer;
     }
 
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 4px;
+    .progress-label {
       color: var(--text-muted);
-      font-size: 0.78rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .progress-delta.ahead {
-      color: var(--badge-done-text);
-      font-weight: 600;
-    }
-
-    .progress-delta.behind {
-      color: var(--danger-text);
-      font-weight: 600;
+      font-size: 0.8rem;
     }
 
     .form-notes {
@@ -648,44 +519,34 @@
     .form-submit {
       grid-column: 1 / -1;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .status-toast {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      min-height: 1.2em;
+      justify-content: flex-end;
     }
 
     textarea {
       width: 100%;
-      min-height: 64px;
-      padding: 8px 10px;
+      min-height: 68px;
+      padding: 9px 11px;
       border: 1px solid var(--border-color);
       border-radius: 6px;
       background: var(--bg-canvas);
       color: var(--text-primary);
       font: inherit;
-      font-size: 0.88rem;
       resize: vertical;
     }
 
     .inline-number {
-      width: 74px;
-      padding: 6px 8px;
-      font-variant-numeric: tabular-nums;
+      width: 78px;
+      padding: 7px;
     }
 
     .inline-note {
-      width: 185px;
-      min-width: 145px;
-      min-height: 56px;
+      width: 190px;
+      min-width: 150px;
+      min-height: 58px;
     }
 
     .empty {
-      padding: 32px 0;
+      padding: 28px 0;
       color: var(--text-muted);
       text-align: center;
     }
@@ -693,50 +554,21 @@
     details summary {
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.95rem;
       color: var(--text-primary);
-      user-select: none;
-    }
-
-    .eval-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .eval-box {
-      padding: 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      background: var(--bg-subtle);
-      font-size: 0.84rem;
-    }
-
-    .eval-box h3 {
-      margin: 0 0 8px;
-      font-size: 0.88rem;
-    }
-
-    .eval-box ul {
-      margin: 0;
-      padding-left: 18px;
-      color: var(--text-muted);
     }
 
     pre.eval-preview {
       margin: 12px 0 0;
       padding: 12px;
       border: 1px solid var(--border-color);
-      border-radius: 8px;
+      border-radius: 6px;
       background: var(--bg-canvas);
       color: var(--text-primary);
-      font-size: 0.8rem;
-      max-height: 220px;
-      overflow: auto;
+      font-size: 0.82rem;
+      overflow-x: auto;
     }
 
-    @media (max-width: 780px) {
+    @media (max-width: 760px) {
       .container {
         margin: 24px auto;
       }
@@ -747,8 +579,7 @@
 
       .stats,
       .form-grid,
-      .form-notes,
-      .eval-grid {
+      .form-notes {
         grid-template-columns: 1fr;
       }
 
@@ -757,13 +588,8 @@
         grid-column: auto;
       }
 
-      .form-submit {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .search-box {
-        max-width: none;
+      .form-submit button {
+        width: 100%;
       }
 
       .panel {
@@ -775,26 +601,14 @@
         padding: 10px 8px;
       }
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        transition: none !important;
-        animation: none !important;
-      }
-    }
   </style>
 </head>
 <body>
   <main class="container">
     <header class="page-header">
       <div>
-        <div class="title-row">
-          <h1>Wee | 簡約任務看板</h1>
-          <span class="skill-pill" title="已套用 UI/UX Pro Max 與 Skill Creator 規範">UI/UX Pro Max · Skill Creator</span>
-        </div>
-        <p class="subtitle">輕鬆整理待辦事項，隨時掌握完成進度與執行檢討。</p>
+        <h1>Wee | 簡約任務看板</h1>
+        <p class="subtitle">輕鬆整理待辦事項，隨時掌握完成進度。</p>
       </div>
       <div class="header-right">
         <select id="themeSelect" class="theme-select" aria-label="切換 10 種色彩主題">
@@ -822,7 +636,6 @@
     </section>
 
     <section class="panel" aria-label="新增任務">
-      <h2 class="panel-title">新增任務</h2>
       <form id="itemForm" class="form-grid">
         <div>
           <label for="titleInput">任務名稱</label>
@@ -863,7 +676,6 @@
           </div>
         </div>
         <div class="form-submit">
-          <span id="statusToast" class="status-toast" role="status" aria-live="polite"></span>
           <button type="submit">新增任務</button>
         </div>
       </form>
@@ -876,7 +688,6 @@
           <button type="button" class="secondary filter-button" data-filter="doing" aria-pressed="false">進行中</button>
           <button type="button" class="secondary filter-button" data-filter="done" aria-pressed="false">已完成</button>
         </div>
-        <input id="searchInput" class="search-box" type="search" placeholder="搜尋任務名稱或分類…" aria-label="搜尋任務" />
         <div class="month-filter">
           <label for="monthFilter">執行月份</label>
           <input id="monthFilter" type="month" />
@@ -903,23 +714,12 @@
       </div>
     </section>
 
-    <section class="panel" aria-label="Skill 整合檢核與測試匯出">
+    <section class="panel" aria-label="測試案例匯出">
       <details>
-        <summary>Skill Creator × UI/UX Pro Max 迭代檢核與 evals.json 匯出</summary>
-        <div class="eval-grid">
-          <div class="eval-box">
-            <h3>UI/UX Pro Max 設計斷言（Assertions）</h3>
-            <ul>
-              <li>10 組色彩主題皆維持 WCAG AA 對比度與焦點外框</li>
-              <li>支援 <code>prefers-reduced-motion</code> 與鍵盤無障礙操作</li>
-              <li>進度滑桿即時顯示實際進度與預定進度落差</li>
-            </ul>
-          </div>
-          <div class="eval-box">
-            <h3>Skill Creator 測試集匯出</h3>
-            <p class="subtitle" style="font-size:0.84rem;margin-bottom:8px;">將當前看板任務轉為 <code>evals/evals.json</code> 進行迭代測試。</p>
-            <button type="button" class="secondary" id="downloadEvalsBtn">下載 evals.json</button>
-          </div>
+        <summary>測試案例（evals.json）預覽與匯出</summary>
+        <p class="subtitle" style="margin-top:8px;">將目前看板任務匯出為 <code>evals/evals.json</code>，方便用於技能評估與測試。</p>
+        <div class="row-actions" style="margin-top:10px;">
+          <button type="button" class="secondary" id="downloadEvalsBtn">下載 evals.json</button>
         </div>
         <pre class="eval-preview" id="evalsPreview"></pre>
       </details>
@@ -998,13 +798,11 @@
       const nextTheme = ALLOWED_THEMES.includes(themeSelect.value) ? themeSelect.value : "light";
       document.documentElement.setAttribute("data-theme", nextTheme);
       localStorage.setItem(THEME_KEY, nextTheme);
-      announce(`已切換為 ${themeSelect.options[themeSelect.selectedIndex].text}`);
       evalsPreview.textContent = buildEvalsJson();
     });
 
     let items = loadItems();
     let currentFilter = "all";
-    let searchQuery = "";
 
     const form = document.getElementById("itemForm");
     const titleInput = document.getElementById("titleInput");
@@ -1015,22 +813,11 @@
     const reviewInput = document.getElementById("reviewInput");
     const monthInput = document.getElementById("monthInput");
     const monthFilter = document.getElementById("monthFilter");
-    const searchInput = document.getElementById("searchInput");
     const tableBody = document.getElementById("tableBody");
     const evalsPreview = document.getElementById("evalsPreview");
-    const statusToast = document.getElementById("statusToast");
 
     monthInput.value = thisMonth;
     monthFilter.value = thisMonth;
-
-    let toastTimer = null;
-    function announce(message) {
-      statusToast.textContent = message;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        statusToast.textContent = "";
-      }, 2800);
-    }
 
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, char => ({
@@ -1045,17 +832,12 @@
     function buildEvalsJson() {
       return JSON.stringify(
         {
-          skill_name: "wee-board-ui-ux-pro-max",
-          active_theme: document.documentElement.getAttribute("data-theme"),
+          skill_name: "wee-task-board",
           evals: items.map((item, idx) => ({
             id: idx + 1,
             prompt: item.title,
-            expected_output: item.reviewReason || item.improvementReason || `完成「${item.title}」（實際進度 ${item.completedProgress}% / 預定 ${item.plannedProgress}%）`,
-            files: [],
-            assertions: [
-              `任務「${item.title}」在 ${item.month} 月份清單中正確渲染`,
-              `完成進度 (${item.completedProgress}%) 與狀態標籤 (${item.status === "done" ? "已完成" : "進行中"}) 保持一致`
-            ]
+            expected_output: item.reviewReason || item.improvementReason || `完成任務「${item.title}」（進度 ${item.completedProgress}%）`,
+            files: []
           }))
         },
         null,
@@ -1089,26 +871,15 @@
       document.getElementById("monthProgress").textContent = `${average}%`;
     }
 
-    function formatDelta(actual, planned) {
-      const diff = actual - planned;
-      if (diff === 0) return '<span class="progress-delta">符合預定</span>';
-      if (diff > 0) return `<span class="progress-delta ahead">+${diff}%</span>`;
-      return `<span class="progress-delta behind">${diff}%</span>`;
-    }
-
     function renderTable() {
-      const keyword = searchQuery.trim().toLowerCase();
       const filtered = items.filter(
         item =>
           (currentFilter === "all" || item.status === currentFilter) &&
-          (!monthFilter.value || item.month === monthFilter.value) &&
-          (!keyword ||
-            item.title.toLowerCase().includes(keyword) ||
-            item.category.toLowerCase().includes(keyword))
+          (!monthFilter.value || item.month === monthFilter.value)
       );
 
       if (!filtered.length) {
-        tableBody.innerHTML = '<tr><td colspan="9" class="empty">目前沒有符合篩選條件的任務。</td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="9" class="empty">此月尚無符合條件的任務。</td></tr>';
         return;
       }
 
@@ -1117,7 +888,7 @@
           const isDone = item.status === "done";
           return `
             <tr>
-              <td><strong>${escapeHtml(item.title)}</strong></td>
+              <td>${escapeHtml(item.title)}</td>
               <td>${escapeHtml(item.category)}</td>
               <td>${escapeHtml(item.month)}</td>
               <td>
@@ -1126,10 +897,7 @@
               <td>
                 <div class="progress-control">
                   <input type="range" min="0" max="100" step="5" value="${item.completedProgress}" data-action="progress" data-id="${item.id}" aria-label="完成進度">
-                  <div class="progress-meta">
-                    <span class="progress-label">${item.completedProgress}%</span>
-                    ${formatDelta(item.completedProgress, item.plannedProgress)}
-                  </div>
+                  <span class="progress-label">${item.completedProgress}%</span>
                 </div>
               </td>
               <td>
@@ -1179,7 +947,6 @@
       improvementInput.value = "";
       reviewInput.value = "";
       saveAndRender();
-      announce(`已新增任務「${title}」`);
       titleInput.focus();
     });
 
@@ -1198,10 +965,8 @@
             completedProgress: nextIsDone ? 100 : Math.min(item.completedProgress, 95)
           };
         });
-        announce("已更新任務狀態");
       } else if (button.dataset.action === "delete") {
         items = items.filter(item => item.id !== id);
-        announce("已刪除任務");
       }
 
       saveAndRender();
@@ -1219,10 +984,8 @@
           : item
       );
 
-      const meta = slider.nextElementSibling;
-      if (meta) {
-        const currentItem = items.find(item => item.id === id);
-        meta.innerHTML = `<span class="progress-label">${progress}%</span>${formatDelta(progress, currentItem ? currentItem.plannedProgress : 0)}`;
+      if (slider.nextElementSibling) {
+        slider.nextElementSibling.textContent = `${progress}%`;
       }
     });
 
@@ -1251,7 +1014,6 @@
       });
 
       saveAndRender();
-      announce("已儲存變更");
     });
 
     monthFilter.addEventListener("change", () => {
@@ -1259,11 +1021,6 @@
         monthInput.value = monthFilter.value;
       }
       saveAndRender();
-    });
-
-    searchInput.addEventListener("input", () => {
-      searchQuery = searchInput.value;
-      renderTable();
     });
 
     document.querySelectorAll("[data-filter]").forEach(button => {
@@ -1279,13 +1036,10 @@
     document.getElementById("resetSampleBtn").addEventListener("click", () => {
       items = sampleItems.map(item => ({ ...item }));
       currentFilter = "all";
-      searchQuery = "";
-      searchInput.value = "";
       document.querySelectorAll("[data-filter]").forEach(button => {
         button.setAttribute("aria-pressed", String(button.dataset.filter === "all"));
       });
       saveAndRender();
-      announce("已還原範例任務");
     });
 
     document.getElementById("downloadEvalsBtn").addEventListener("click", () => {
@@ -1296,12 +1050,12 @@
       a.download = "evals.json";
       a.click();
       URL.revokeObjectURL(url);
-      announce("已匯出 evals.json");
     });
 
     saveAndRender();
   </script>
 </body>
+</html>
 </html>dRender();
   </script>
 </body>
