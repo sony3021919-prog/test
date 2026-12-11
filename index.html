@@ -3,11 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Wee 簡約任務看板" />
+  <meta name="description" content="Wee 簡約任務看板 × Three.js r186 動畫面板" />
   <title>Wee | 簡約任務看板</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+        "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.webgpu.js",
+        "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.tsl.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
     :root,
     [data-theme="light"] {
@@ -361,6 +371,57 @@
       padding: 24px;
     }
 
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .panel-meta {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-color);
+      overflow: hidden;
+      background: var(--bg-canvas);
+      margin-bottom: 14px;
+    }
+
+    .stage-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .anim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .anim-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
@@ -386,6 +447,11 @@
       color: var(--text-primary);
       font: inherit;
       font-size: 1.05rem;
+    }
+
+    input[type="file"] {
+      padding: 8px 12px;
+      font-size: 0.94rem;
     }
 
     input:focus,
@@ -648,6 +714,38 @@
       <div class="stat-card"><div class="stat-label">當月平均進度</div><div class="stat-value" id="monthProgress">0%</div></div>
     </section>
 
+    <section class="panel" aria-label="3D 骨架與 TSL 動畫狀態">
+      <div class="panel-header">
+        <h2 class="panel-title">進度骨架與 TSL 脈動（Three.js r186）</h2>
+        <span class="panel-meta" id="rendererStatus">初始化渲染器中...</span>
+      </div>
+      <div class="stage-wrap" id="threeStage"></div>
+      <div class="anim-controls">
+        <div>
+          <label for="gltfFileInput">載入 glTF / GLB 模型</label>
+          <input id="gltfFileInput" type="file" accept=".glb,.gltf" />
+        </div>
+        <div>
+          <label for="gltfUrlInput">或輸入 glTF / GLB 網址</label>
+          <input id="gltfUrlInput" type="text" placeholder="例如：./model.glb" />
+        </div>
+        <div>
+          <label for="boneSelect">骨架節點（Bone）</label>
+          <select id="boneSelect"></select>
+        </div>
+        <div>
+          <label for="boneYawRange">骨架程式化偏航角（度）</label>
+          <input id="boneYawRange" type="range" min="-60" max="60" step="1" value="0" />
+        </div>
+      </div>
+      <div class="anim-actions">
+        <button type="button" class="secondary" id="loadGltfUrlBtn">載入網址模型</button>
+        <button type="button" class="secondary" id="toggleSkeletonBtn">切換骨架輔助線</button>
+        <button type="button" class="secondary" id="spawnCloneBtn">複製骨架角色</button>
+        <button type="button" class="secondary" id="resetRigBtn">重設內建骨架</button>
+      </div>
+    </section>
+
     <section class="panel" aria-label="新增任務">
       <form id="itemForm" class="form-grid">
         <div>
@@ -800,6 +898,7 @@
       const nextTheme = ALLOWED_THEMES.includes(themeSelect.value) ? themeSelect.value : "light";
       document.documentElement.setAttribute("data-theme", nextTheme);
       localStorage.setItem(THEME_KEY, nextTheme);
+      window.dispatchEvent(new CustomEvent("wee:themechange", { detail: { theme: nextTheme } }));
     });
 
     let items = loadItems();
@@ -829,6 +928,12 @@
       })[char]);
     }
 
+    function getCurrentMonthAverage() {
+      const monthItems = items.filter(item => !monthFilter.value || item.month === monthFilter.value);
+      if (!monthItems.length) return 0;
+      return Math.round(monthItems.reduce((sum, item) => sum + item.completedProgress, 0) / monthItems.length);
+    }
+
     function saveAndRender() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -837,6 +942,8 @@
       }
       renderStats();
       renderTable();
+      const average = getCurrentMonthAverage();
+      window.dispatchEvent(new CustomEvent("wee:progresschange", { detail: { average } }));
     }
 
     function renderStats() {
@@ -848,9 +955,7 @@
 
       const monthItems = items.filter(item => !monthFilter.value || item.month === monthFilter.value);
       document.getElementById("monthTaskCount").textContent = monthItems.length;
-      const average = monthItems.length
-        ? Math.round(monthItems.reduce((sum, item) => sum + item.completedProgress, 0) / monthItems.length)
-        : 0;
+      const average = getCurrentMonthAverage();
       document.getElementById("monthProgress").textContent = `${average}%`;
     }
 
@@ -1026,6 +1131,336 @@
     });
 
     saveAndRender();
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import * as THREE_GPU from "three/webgpu";
+    import { color, mix, oscSine, positionLocal, time, vec3 } from "three/tsl";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+
+    const stageEl = document.getElementById("threeStage");
+    const statusEl = document.getElementById("rendererStatus");
+    const boneSelect = document.getElementById("boneSelect");
+    const boneYawRange = document.getElementById("boneYawRange");
+    const gltfFileInput = document.getElementById("gltfFileInput");
+    const gltfUrlInput = document.getElementById("gltfUrlInput");
+    const loadGltfUrlBtn = document.getElementById("loadGltfUrlBtn");
+    const toggleSkeletonBtn = document.getElementById("toggleSkeletonBtn");
+    const spawnCloneBtn = document.getElementById("spawnCloneBtn");
+    const resetRigBtn = document.getElementById("resetRigBtn");
+
+    function getStageSize() {
+      const rect = stageEl.getBoundingClientRect();
+      return {
+        width: Math.max(300, Math.floor(rect.width || 800)),
+        height: Math.max(200, Math.floor(rect.height || 300))
+      };
+    }
+
+    const { width: initW, height: initH } = getStageSize();
+
+    let useWebGPU = false;
+    let renderer = null;
+
+    if (typeof navigator !== "undefined" && navigator.gpu) {
+      try {
+        const gpuRenderer = new THREE_GPU.WebGPURenderer({ antialias: true });
+        await gpuRenderer.init();
+        gpuRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        gpuRenderer.setSize(initW, initH);
+        renderer = gpuRenderer;
+        useWebGPU = true;
+        statusEl.textContent = "WebGPURenderer + TSL 運作中（r186）";
+      } catch (err) {
+        console.warn("WebGPU 初始化失敗，改用 WebGLRenderer：", err);
+      }
+    }
+
+    if (!renderer) {
+      const glRenderer = new THREE.WebGLRenderer({ antialias: true });
+      glRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      glRenderer.setSize(initW, initH);
+      renderer = glRenderer;
+      statusEl.textContent = "WebGLRenderer 運作中（r186，支援 glTF 與骨架）";
+    }
+
+    stageEl.innerHTML = "";
+    stageEl.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111418);
+
+    const camera = new THREE.PerspectiveCamera(50, initW / initH, 0.1, 100);
+    camera.position.set(0, 1.5, 4.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    dirLight.position.set(3, 5, 3);
+    scene.add(dirLight, new THREE.HemisphereLight(0xffffff, 0x334155, 1.5));
+
+    // WebGPU / TSL 進度波浪底盤
+    const waveGeometry = new THREE.PlaneGeometry(4.2, 4.2, 32, 32);
+    let waveMaterial;
+    if (useWebGPU) {
+      const tslMat = new THREE_GPU.MeshBasicNodeMaterial({ wireframe: true });
+      tslMat.positionNode = positionLocal.add(
+        vec3(0, 0, positionLocal.x.mul(2.5).sin().mul(time.mul(2).cos()).mul(0.08))
+      );
+      tslMat.colorNode = mix(color(0x2e92a2), color(0x88c0d0), oscSine());
+      waveMaterial = tslMat;
+    } else {
+      waveMaterial = new THREE.MeshBasicMaterial({ color: 0x2e92a2, wireframe: true });
+    }
+    const waveFloor = new THREE.Mesh(waveGeometry, waveMaterial);
+    waveFloor.rotation.x = -Math.PI / 2;
+    waveFloor.position.y = -0.6;
+    scene.add(waveFloor);
+
+    // 建立內建骨架角色（Spine -> Neck -> Head）
+    function createBuiltInRig() {
+      const root = new THREE.Group();
+      root.name = "WeeRigRoot";
+
+      const spine = new THREE.Bone();
+      spine.name = "Spine";
+      spine.position.set(0, 0, 0);
+
+      const neck = new THREE.Bone();
+      neck.name = "Neck";
+      neck.position.set(0, 0.65, 0);
+
+      const head = new THREE.Bone();
+      head.name = "Head";
+      head.position.set(0, 0.45, 0);
+
+      spine.add(neck);
+      neck.add(head);
+
+      const bones = [spine, neck, head];
+      const skeleton = new THREE.Skeleton(bones);
+
+      const bodyGeo = new THREE.CapsuleGeometry(0.28, 1.1, 8, 16);
+      bodyGeo.translate(0, 0.55, 0);
+      const posAttr = bodyGeo.attributes.position;
+      const skinIndices = [];
+      const skinWeights = [];
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const y = posAttr.getY(i);
+        if (y < 0.55) {
+          skinIndices.push(0, 1, 0, 0);
+          skinWeights.push(0.8, 0.2, 0, 0);
+        } else if (y < 1.05) {
+          skinIndices.push(1, 2, 0, 0);
+          skinWeights.push(0.7, 0.3, 0, 0);
+        } else {
+          skinIndices.push(2, 1, 0, 0);
+          skinWeights.push(0.9, 0.1, 0, 0);
+        }
+      }
+
+      bodyGeo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndices, 4));
+      bodyGeo.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeights, 4));
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0x2e92a2,
+        roughness: 0.4,
+        metalness: 0.1
+      });
+
+      const skinnedMesh = new THREE.SkinnedMesh(bodyGeo, bodyMat);
+      skinnedMesh.name = "WeeSkinnedBody";
+      skinnedMesh.add(spine);
+      skinnedMesh.bind(skeleton);
+      root.add(skinnedMesh);
+
+      const breatheClip = new THREE.AnimationClip("breathe", 2, [
+        new THREE.NumberKeyframeTrack(".position[y]", [0, 1, 2], [0, 0.14, 0]),
+        new THREE.NumberKeyframeTrack("Neck.rotation[z]", [0, 1, 2], [-0.05, 0.05, -0.05])
+      ]);
+
+      return { root, clips: [breatheClip] };
+    }
+
+    let activeModel = null;
+    let activeMixer = null;
+    let skeletonHelper = null;
+    let clones = [];
+    let monthAverageProgress = getCurrentMonthAverage();
+
+    function refreshBoneList(modelRoot) {
+      const skinned = modelRoot?.getObjectByProperty("type", "SkinnedMesh");
+      const bones = skinned?.skeleton?.bones || [];
+      boneSelect.innerHTML = "";
+      bones.forEach(bone => {
+        const opt = document.createElement("option");
+        opt.value = bone.name;
+        opt.textContent = bone.name || "(未命名骨架)";
+        boneSelect.appendChild(opt);
+      });
+      if (!bones.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "此模型無骨架";
+        boneSelect.appendChild(opt);
+      }
+    }
+
+    function clearClones() {
+      clones.forEach(entry => {
+        entry.mixer.stopAllAction();
+        entry.mixer.uncacheRoot(entry.object);
+        scene.remove(entry.object);
+      });
+      clones = [];
+    }
+
+    function mountAnimatedModel(modelRoot, clips = []) {
+      clearClones();
+      if (activeMixer) {
+        activeMixer.stopAllAction();
+        if (activeModel) activeMixer.uncacheRoot(activeModel);
+      }
+      if (activeModel) {
+        scene.remove(activeModel);
+      }
+      if (skeletonHelper) {
+        scene.remove(skeletonHelper);
+        skeletonHelper = null;
+      }
+
+      activeModel = modelRoot;
+      scene.add(activeModel);
+
+      skeletonHelper = new THREE.SkeletonHelper(activeModel);
+      skeletonHelper.visible = false;
+      scene.add(skeletonHelper);
+
+      refreshBoneList(activeModel);
+
+      activeMixer = new THREE.AnimationMixer(activeModel);
+      if (clips.length > 0) {
+        activeMixer.clipAction(clips[0]).play();
+      }
+    }
+
+    const initialRig = createBuiltInRig();
+    mountAnimatedModel(initialRig.root, initialRig.clips);
+
+    toggleSkeletonBtn.addEventListener("click", () => {
+      if (!skeletonHelper) return;
+      skeletonHelper.visible = !skeletonHelper.visible;
+    });
+
+    spawnCloneBtn.addEventListener("click", () => {
+      if (!activeModel) return;
+      const cloned = SkeletonUtils.clone(activeModel);
+      const offsetIndex = clones.length + 1;
+      cloned.position.x = offsetIndex * 1.15;
+      scene.add(cloned);
+
+      const cloneMixer = new THREE.AnimationMixer(cloned);
+      const clip = activeMixer?._actions?.[0]?.getClip();
+      if (clip) {
+        cloneMixer.clipAction(clip).play();
+      }
+      clones.push({ object: cloned, mixer: cloneMixer });
+    });
+
+    resetRigBtn.addEventListener("click", () => {
+      boneYawRange.value = "0";
+      const fresh = createBuiltInRig();
+      mountAnimatedModel(fresh.root, fresh.clips);
+    });
+
+    const gltfLoader = new GLTFLoader();
+
+    async function loadGltfFromSource(urlOrObjectUrl) {
+      try {
+        statusEl.textContent = "載入 glTF 模型中...";
+        const gltf = await gltfLoader.loadAsync(urlOrObjectUrl);
+        mountAnimatedModel(gltf.scene, gltf.animations || []);
+        statusEl.textContent = `${useWebGPU ? "WebGPURenderer + TSL" : "WebGLRenderer"}（已載入 glTF，共 ${gltf.animations?.length || 0} 段動畫）`;
+      } catch (err) {
+        console.error("glTF 載入失敗：", err);
+        statusEl.textContent = "glTF 載入失敗，請確認路徑或檔案格式。";
+      }
+    }
+
+    gltfFileInput.addEventListener("change", async () => {
+      const file = gltfFileInput.files?.[0];
+      if (!file) return;
+      const blobUrl = URL.createObjectURL(file);
+      await loadGltfFromSource(blobUrl);
+      URL.revokeObjectURL(blobUrl);
+    });
+
+    loadGltfUrlBtn.addEventListener("click", async () => {
+      const url = gltfUrlInput.value.trim();
+      if (!url) return;
+      await loadGltfFromSource(url);
+    });
+
+    window.addEventListener("wee:progresschange", event => {
+      monthAverageProgress = Number(event.detail?.average) || 0;
+    });
+
+    window.addEventListener("wee:themechange", event => {
+      const theme = event.detail?.theme;
+      const darkThemes = ["dark", "dimmed", "nord", "dracula", "catppuccin", "monokai-pro"];
+      scene.background = new THREE.Color(darkThemes.includes(theme) ? 0x111418 : 0xeef4ff);
+    });
+
+    const timer = new THREE.Timer();
+    timer.connect(document);
+
+    function animate() {
+      timer.update();
+      const delta = timer.getDelta();
+      const elapsed = timer.getElapsed();
+
+      const progressFactor = Math.max(0.25, monthAverageProgress / 100);
+      if (activeMixer) {
+        activeMixer.timeScale = 0.7 + progressFactor * 1.1;
+        activeMixer.update(delta);
+      }
+
+      clones.forEach(entry => {
+        entry.mixer.timeScale = 0.7 + progressFactor * 1.1;
+        entry.mixer.update(delta);
+      });
+
+      // 骨架程式化控制必須在 mixer.update() 之後執行，避免被 Clip 覆蓋
+      if (activeModel && boneSelect.value) {
+        const skinned = activeModel.getObjectByProperty("type", "SkinnedMesh");
+        const targetBone = skinned?.skeleton?.bones?.find(b => b.name === boneSelect.value);
+        if (targetBone) {
+          const manualYaw = THREE.MathUtils.degToRad(Number(boneYawRange.value) || 0);
+          targetBone.rotation.y = manualYaw + Math.sin(elapsed * 2) * 0.15;
+        }
+      }
+
+      if (!useWebGPU) {
+        waveFloor.position.y = -0.6 + Math.sin(elapsed * 2) * 0.04;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    renderer.setAnimationLoop(animate);
+
+    window.addEventListener("resize", () => {
+      const { width, height } = getStageSize();
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    });
   </script>
 </body>
 </html>
