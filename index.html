@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Wee 簡約任務看板 × Three.js r186 動畫面板" />
+  <meta name="description" content="Wee 簡約任務看板 × 任務進度 3D 視覺化面板" />
   <title>Wee | 簡約任務看板</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -394,7 +394,7 @@
     .stage-wrap {
       position: relative;
       width: 100%;
-      height: 300px;
+      height: 290px;
       border-radius: 16px;
       border: 1.5px solid var(--border-color);
       overflow: hidden;
@@ -408,14 +408,14 @@
       height: 100%;
     }
 
-    .anim-controls {
+    .board-anim-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
       align-items: end;
     }
 
-    .anim-actions {
+    .board-anim-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -447,11 +447,6 @@
       color: var(--text-primary);
       font: inherit;
       font-size: 1.05rem;
-    }
-
-    input[type="file"] {
-      padding: 8px 12px;
-      font-size: 0.94rem;
     }
 
     input:focus,
@@ -714,35 +709,35 @@
       <div class="stat-card"><div class="stat-label">當月平均進度</div><div class="stat-value" id="monthProgress">0%</div></div>
     </section>
 
-    <section class="panel" aria-label="3D 骨架與 TSL 動畫狀態">
+    <section class="panel" aria-label="看板任務 3D 進度動畫面板">
       <div class="panel-header">
-        <h2 class="panel-title">進度骨架與 TSL 脈動（Three.js r186）</h2>
-        <span class="panel-meta" id="rendererStatus">初始化渲染器中...</span>
+        <h2 class="panel-title">看板任務 3D 進度動畫面板</h2>
+        <span class="panel-meta" id="boardAnimStatus">同步看板進度中...</span>
       </div>
       <div class="stage-wrap" id="threeStage"></div>
-      <div class="anim-controls">
+      <div class="board-anim-grid">
         <div>
-          <label for="gltfFileInput">載入 glTF / GLB 模型</label>
-          <input id="gltfFileInput" type="file" accept=".glb,.gltf" />
+          <label for="taskNodeSelect">對應看板任務</label>
+          <select id="taskNodeSelect"></select>
         </div>
         <div>
-          <label for="gltfUrlInput">或輸入 glTF / GLB 網址</label>
-          <input id="gltfUrlInput" type="text" placeholder="例如：./model.glb" />
+          <label for="taskPaceSelect">任務節奏模式</label>
+          <select id="taskPaceSelect">
+            <option value="month-avg">跟隨當月平均進度</option>
+            <option value="sprint">已完成加速衝刺</option>
+            <option value="review">檢討原因慢速檢視</option>
+          </select>
         </div>
         <div>
-          <label for="boneSelect">骨架節點（Bone）</label>
-          <select id="boneSelect"></select>
-        </div>
-        <div>
-          <label for="boneYawRange">骨架程式化偏航角（度）</label>
-          <input id="boneYawRange" type="range" min="-60" max="60" step="1" value="0" />
+          <label for="taskBoostRange">任務進度微調偏移（%）</label>
+          <input id="taskBoostRange" type="range" min="-25" max="25" step="5" value="0" />
         </div>
       </div>
-      <div class="anim-actions">
-        <button type="button" class="secondary" id="loadGltfUrlBtn">載入網址模型</button>
-        <button type="button" class="secondary" id="toggleSkeletonBtn">切換骨架輔助線</button>
-        <button type="button" class="secondary" id="spawnCloneBtn">複製骨架角色</button>
-        <button type="button" class="secondary" id="resetRigBtn">重設內建骨架</button>
+      <div class="board-anim-actions">
+        <button type="button" class="secondary" id="toggleWireframeBtn">切換任務骨架線框</button>
+        <button type="button" class="secondary" id="spawnTaskNodeBtn">新增任務節點分身</button>
+        <button type="button" class="secondary" id="focusSelectedTaskBtn">聚焦選定任務節點</button>
+        <button type="button" class="secondary" id="resetBoardAnimBtn">重設看板動畫狀態</button>
       </div>
     </section>
 
@@ -914,6 +909,7 @@
     const monthInput = document.getElementById("monthInput");
     const monthFilter = document.getElementById("monthFilter");
     const tableBody = document.getElementById("tableBody");
+    const taskNodeSelect = document.getElementById("taskNodeSelect");
 
     monthInput.value = thisMonth;
     monthFilter.value = thisMonth;
@@ -928,10 +924,48 @@
       })[char]);
     }
 
+    function getMonthItems() {
+      return items.filter(item => !monthFilter.value || item.month === monthFilter.value);
+    }
+
     function getCurrentMonthAverage() {
-      const monthItems = items.filter(item => !monthFilter.value || item.month === monthFilter.value);
+      const monthItems = getMonthItems();
       if (!monthItems.length) return 0;
       return Math.round(monthItems.reduce((sum, item) => sum + item.completedProgress, 0) / monthItems.length);
+    }
+
+    function syncTaskSelector() {
+      if (!taskNodeSelect) return;
+      const previousId = taskNodeSelect.value;
+      const visibleTasks = items.filter(
+        item =>
+          (currentFilter === "all" || item.status === currentFilter) &&
+          (!monthFilter.value || item.month === monthFilter.value)
+      );
+      const sourceList = visibleTasks.length ? visibleTasks : items;
+      taskNodeSelect.innerHTML = sourceList
+        .map(item => `<option value="${item.id}">${escapeHtml(item.title)}（${item.completedProgress}%）</option>`)
+        .join("");
+      if (sourceList.some(item => String(item.id) === previousId)) {
+        taskNodeSelect.value = previousId;
+      }
+    }
+
+    function dispatchBoardSync() {
+      const monthItems = getMonthItems();
+      const average = getCurrentMonthAverage();
+      const selectedTask = items.find(item => String(item.id) === taskNodeSelect.value) || monthItems[0] || items[0] || null;
+      window.dispatchEvent(
+        new CustomEvent("wee:boardchange", {
+          detail: {
+            average,
+            month: monthFilter.value || thisMonth,
+            filter: currentFilter,
+            monthCount: monthItems.length,
+            selectedTask
+          }
+        })
+      );
     }
 
     function saveAndRender() {
@@ -942,8 +976,8 @@
       }
       renderStats();
       renderTable();
-      const average = getCurrentMonthAverage();
-      window.dispatchEvent(new CustomEvent("wee:progresschange", { detail: { average } }));
+      syncTaskSelector();
+      dispatchBoardSync();
     }
 
     function renderStats() {
@@ -953,10 +987,9 @@
       document.getElementById("doingCount").textContent = total - done;
       document.getElementById("completionRate").textContent = `${total ? Math.round((done / total) * 100) : 0}%`;
 
-      const monthItems = items.filter(item => !monthFilter.value || item.month === monthFilter.value);
+      const monthItems = getMonthItems();
       document.getElementById("monthTaskCount").textContent = monthItems.length;
-      const average = getCurrentMonthAverage();
-      document.getElementById("monthProgress").textContent = `${average}%`;
+      document.getElementById("monthProgress").textContent = `${getCurrentMonthAverage()}%`;
     }
 
     function renderTable() {
@@ -967,45 +1000,36 @@
       );
 
       if (!filtered.length) {
-        tableBody.innerHTML = '<tr><td colspan="9" class="empty">此月尚無符合條件的任務。</td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="9" class="empty">此月尚無符合條件的任務</td></tr>';
         return;
       }
 
       tableBody.innerHTML = filtered
-        .map(item => {
-          const isDone = item.status === "done";
-          return `
-            <tr>
-              <td>${escapeHtml(item.title)}</td>
-              <td>${escapeHtml(item.category)}</td>
-              <td>${escapeHtml(item.month)}</td>
-              <td>
-                <input class="inline-number" type="number" min="0" max="100" step="5" value="${item.plannedProgress}" data-action="planned" data-id="${item.id}" aria-label="預定進度">
-              </td>
-              <td>
-                <div class="progress-control">
-                  <input type="range" min="0" max="100" step="5" value="${item.completedProgress}" data-action="progress" data-id="${item.id}" aria-label="完成進度">
-                  <span class="progress-label">${item.completedProgress}%</span>
-                </div>
-              </td>
-              <td>
-                <span class="badge ${isDone ? "done" : "doing"}">${isDone ? "已完成" : "進行中"}</span>
-              </td>
-              <td>
-                <textarea class="inline-note" maxlength="500" data-action="improvement" data-id="${item.id}" aria-label="改善原因">${escapeHtml(item.improvementReason)}</textarea>
-              </td>
-              <td>
-                <textarea class="inline-note" maxlength="500" data-action="review" data-id="${item.id}" aria-label="檢討原因">${escapeHtml(item.reviewReason)}</textarea>
-              </td>
-              <td>
-                <div class="row-actions">
-                  <button type="button" class="secondary" data-action="toggle" data-id="${item.id}">${isDone ? "標為進行中" : "標為完成"}</button>
-                  <button type="button" class="danger" data-action="delete" data-id="${item.id}" aria-label="刪除：${escapeHtml(item.title)}">刪除</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        })
+        .map(
+          item => `
+        <tr data-id="${item.id}">
+          <td><strong>${escapeHtml(item.title)}</strong></td>
+          <td>${escapeHtml(item.category)}</td>
+          <td>${escapeHtml(item.month || thisMonth)}</td>
+          <td><input class="inline-number" type="number" min="0" max="100" step="5" value="${item.plannedProgress}" aria-label="預定進度" data-action="planned" /> %</td>
+          <td>
+            <div class="progress-control">
+              <input type="range" min="0" max="100" step="5" value="${item.completedProgress}" aria-label="完成進度" data-action="progress" />
+              <span class="progress-label">${item.completedProgress}%</span>
+            </div>
+          </td>
+          <td><span class="badge ${item.status}">${item.status === "done" ? "已完成" : "進行中"}</span></td>
+          <td><textarea class="inline-note" maxlength="500" placeholder="改善原因" aria-label="改善原因" data-action="improvement">${escapeHtml(item.improvementReason)}</textarea></td>
+          <td><textarea class="inline-note" maxlength="500" placeholder="檢討原因" aria-label="檢討原因" data-action="review">${escapeHtml(item.reviewReason)}</textarea></td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="secondary" data-action="toggle">${item.status === "done" ? "設為進行中" : "標記完成"}</button>
+              <button type="button" class="danger" data-action="delete">刪除</button>
+            </div>
+          </td>
+        </tr>
+      `
+        )
         .join("");
     }
 
@@ -1013,24 +1037,24 @@
       event.preventDefault();
       const title = titleInput.value.trim();
       if (!title) return;
-
       const status = statusInput.value === "done" ? "done" : "doing";
+      const plannedProgress = clampProgress(plannedProgressInput.value, 0);
       const completedProgress = status === "done" ? 100 : 0;
+      const nextId = items.length ? Math.max(...items.map(item => item.id)) + 1 : 1;
 
       items.unshift({
-        id: Date.now(),
+        id: nextId,
         title,
         category: categoryInput.value,
         status,
-        month: monthInput.value || monthFilter.value || thisMonth,
-        plannedProgress: clampProgress(plannedProgressInput.value, 0),
+        month: /^\d{4}-\d{2}$/.test(monthInput.value) ? monthInput.value : thisMonth,
+        plannedProgress,
         completedProgress,
         improvementReason: improvementInput.value.trim(),
         reviewReason: reviewInput.value.trim()
       });
 
       titleInput.value = "";
-      statusInput.value = "doing";
       plannedProgressInput.value = "0";
       improvementInput.value = "";
       reviewInput.value = "";
@@ -1038,382 +1062,324 @@
       titleInput.focus();
     });
 
-    tableBody.addEventListener("click", event => {
-      const button = event.target.closest("button[data-action]");
-      if (!button) return;
-      const id = Number(button.dataset.id);
-
-      if (button.dataset.action === "toggle") {
-        items = items.map(item => {
-          if (item.id !== id) return item;
-          const nextIsDone = item.status !== "done";
-          return {
-            ...item,
-            status: nextIsDone ? "done" : "doing",
-            completedProgress: nextIsDone ? 100 : Math.min(item.completedProgress, 95)
-          };
+    document.querySelectorAll(".filter-button").forEach(button => {
+      button.addEventListener("click", () => {
+        currentFilter = button.dataset.filter;
+        document.querySelectorAll(".filter-button").forEach(btn => {
+          btn.setAttribute("aria-pressed", String(btn === button));
         });
-      } else if (button.dataset.action === "delete") {
-        items = items.filter(item => item.id !== id);
-      }
-
-      saveAndRender();
-    });
-
-    tableBody.addEventListener("input", event => {
-      const slider = event.target.closest('input[data-action="progress"]');
-      if (!slider) return;
-      const id = Number(slider.dataset.id);
-      const progress = clampProgress(slider.value, 0);
-
-      items = items.map(item =>
-        item.id === id
-          ? { ...item, completedProgress: progress, status: progress === 100 ? "done" : "doing" }
-          : item
-      );
-
-      if (slider.nextElementSibling) {
-        slider.nextElementSibling.textContent = `${progress}%`;
-      }
-    });
-
-    tableBody.addEventListener("change", event => {
-      const field = event.target.closest("[data-action][data-id]");
-      if (!field) return;
-
-      if (field.dataset.action === "progress") {
-        saveAndRender();
-        return;
-      }
-
-      const id = Number(field.dataset.id);
-      items = items.map(item => {
-        if (item.id !== id) return item;
-        if (field.dataset.action === "planned") {
-          return { ...item, plannedProgress: clampProgress(field.value, 0) };
-        }
-        if (field.dataset.action === "improvement") {
-          return { ...item, improvementReason: field.value.trim() };
-        }
-        if (field.dataset.action === "review") {
-          return { ...item, reviewReason: field.value.trim() };
-        }
-        return item;
+        renderTable();
+        syncTaskSelector();
+        dispatchBoardSync();
       });
-
-      saveAndRender();
     });
 
     monthFilter.addEventListener("change", () => {
-      if (monthFilter.value) {
-        monthInput.value = monthFilter.value;
-      }
-      saveAndRender();
-    });
-
-    document.querySelectorAll("[data-filter]").forEach(button => {
-      button.addEventListener("click", () => {
-        currentFilter = button.dataset.filter;
-        document.querySelectorAll("[data-filter]").forEach(filterButton => {
-          filterButton.setAttribute("aria-pressed", String(filterButton === button));
-        });
-        renderTable();
-      });
+      renderStats();
+      renderTable();
+      syncTaskSelector();
+      dispatchBoardSync();
     });
 
     document.getElementById("resetSampleBtn").addEventListener("click", () => {
-      items = sampleItems.map(item => ({ ...item }));
-      currentFilter = "all";
-      document.querySelectorAll("[data-filter]").forEach(button => {
-        button.setAttribute("aria-pressed", String(button.dataset.filter === "all"));
-      });
+      items = sampleItems.map(item => ({ ...item, month: monthFilter.value || thisMonth }));
       saveAndRender();
     });
 
-    saveAndRender();
+    taskNodeSelect.addEventListener("change", () => {
+      dispatchBoardSync();
+    });
+
+    tableBody.addEventListener("input", event => {
+      const row = event.target.closest("tr");
+      if (!row) return;
+      const item = items.find(entry => entry.id === Number(row.dataset.id));
+      if (!item) return;
+
+      if (event.target.dataset.action === "progress") {
+        const progress = clampProgress(event.target.value, item.completedProgress);
+        item.completedProgress = progress;
+        item.status = progress === 100 ? "done" : "doing";
+        saveAndRender();
+      } else if (event.target.dataset.action === "planned") {
+        item.plannedProgress = clampProgress(event.target.value, item.plannedProgress);
+        saveAndRender();
+      } else if (event.target.dataset.action === "improvement") {
+        item.improvementReason = event.target.value;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+      } else if (event.target.dataset.action === "review") {
+        item.reviewReason = event.target.value;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+      }
+    });
+
+    tableBody.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const row = button.closest("tr");
+      if (!row) return;
+      const id = Number(row.dataset.id);
+      const item = items.find(entry => entry.id === id);
+      if (!item) return;
+
+      if (button.dataset.action === "toggle") {
+        item.status = item.status === "done" ? "doing" : "done";
+        item.completedProgress = item.status === "done" ? 100 : (item.completedProgress === 100 ? 50 : item.completedProgress);
+        saveAndRender();
+      } else if (button.dataset.action === "delete") {
+        items = items.filter(entry => entry.id !== id);
+        saveAndRender();
+      }
+    });
+
+    renderStats();
+    renderTable();
+    syncTaskSelector();
   </script>
 
   <script type="module">
     import * as THREE from "three";
-    import * as THREE_GPU from "three/webgpu";
-    import { color, mix, oscSine, positionLocal, time, vec3 } from "three/tsl";
-    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 
     const stageEl = document.getElementById("threeStage");
-    const statusEl = document.getElementById("rendererStatus");
-    const boneSelect = document.getElementById("boneSelect");
-    const boneYawRange = document.getElementById("boneYawRange");
-    const gltfFileInput = document.getElementById("gltfFileInput");
-    const gltfUrlInput = document.getElementById("gltfUrlInput");
-    const loadGltfUrlBtn = document.getElementById("loadGltfUrlBtn");
-    const toggleSkeletonBtn = document.getElementById("toggleSkeletonBtn");
-    const spawnCloneBtn = document.getElementById("spawnCloneBtn");
-    const resetRigBtn = document.getElementById("resetRigBtn");
-
-    function getStageSize() {
-      const rect = stageEl.getBoundingClientRect();
-      return {
-        width: Math.max(300, Math.floor(rect.width || 800)),
-        height: Math.max(200, Math.floor(rect.height || 300))
-      };
-    }
-
-    const { width: initW, height: initH } = getStageSize();
+    const statusEl = document.getElementById("boardAnimStatus");
+    const taskSelectEl = document.getElementById("taskNodeSelect");
+    const paceSelectEl = document.getElementById("taskPaceSelect");
+    const boostRangeEl = document.getElementById("taskBoostRange");
+    const toggleWireframeBtn = document.getElementById("toggleWireframeBtn");
+    const spawnTaskNodeBtn = document.getElementById("spawnTaskNodeBtn");
+    const focusSelectedTaskBtn = document.getElementById("focusSelectedTaskBtn");
+    const resetBoardAnimBtn = document.getElementById("resetBoardAnimBtn");
 
     let useWebGPU = false;
     let renderer = null;
+    let tslOscSine = null;
+    let tslTime = null;
 
-    if (typeof navigator !== "undefined" && navigator.gpu) {
+    if (navigator.gpu) {
       try {
-        const gpuRenderer = new THREE_GPU.WebGPURenderer({ antialias: true });
+        const webgpuMod = await import("three/webgpu");
+        const tslMod = await import("three/tsl");
+        const gpuRenderer = new webgpuMod.WebGPURenderer({ antialias: true });
         await gpuRenderer.init();
-        gpuRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        gpuRenderer.setSize(initW, initH);
         renderer = gpuRenderer;
+        tslOscSine = tslMod.oscSine;
+        tslTime = tslMod.time;
         useWebGPU = true;
-        statusEl.textContent = "WebGPURenderer + TSL 運作中（r186）";
-      } catch (err) {
-        console.warn("WebGPU 初始化失敗，改用 WebGLRenderer：", err);
+      } catch (_) {
+        renderer = null;
       }
     }
 
     if (!renderer) {
-      const glRenderer = new THREE.WebGLRenderer({ antialias: true });
-      glRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      glRenderer.setSize(initW, initH);
-      renderer = glRenderer;
-      statusEl.textContent = "WebGLRenderer 運作中（r186，支援 glTF 與骨架）";
+      renderer = new THREE.WebGLRenderer({ antialias: true });
     }
 
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(stageEl.clientWidth || 640, stageEl.clientHeight || 290);
     stageEl.innerHTML = "";
     stageEl.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x111418);
 
-    const camera = new THREE.PerspectiveCamera(50, initW / initH, 0.1, 100);
-    camera.position.set(0, 1.5, 4.2);
+    const camera = new THREE.PerspectiveCamera(
+      48,
+      (stageEl.clientWidth || 640) / (stageEl.clientHeight || 290),
+      0.1,
+      100
+    );
+    camera.position.set(0, 1.45, 4.4);
+    camera.lookAt(0, 0.85, 0);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(3, 5, 3);
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.4);
+    scene.add(keyLight, hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    dirLight.position.set(3, 5, 3);
-    scene.add(dirLight, new THREE.HemisphereLight(0xffffff, 0x334155, 1.5));
+    const boardRigGroup = new THREE.Group();
+    scene.add(boardRigGroup);
 
-    // WebGPU / TSL 進度波浪底盤
-    const waveGeometry = new THREE.PlaneGeometry(4.2, 4.2, 32, 32);
-    let waveMaterial;
-    if (useWebGPU) {
-      const tslMat = new THREE_GPU.MeshBasicNodeMaterial({ wireframe: true });
-      tslMat.positionNode = positionLocal.add(
-        vec3(0, 0, positionLocal.x.mul(2.5).sin().mul(time.mul(2).cos()).mul(0.08))
-      );
-      tslMat.colorNode = mix(color(0x2e92a2), color(0x88c0d0), oscSine());
-      waveMaterial = tslMat;
-    } else {
-      waveMaterial = new THREE.MeshBasicMaterial({ color: 0x2e92a2, wireframe: true });
-    }
-    const waveFloor = new THREE.Mesh(waveGeometry, waveMaterial);
-    waveFloor.rotation.x = -Math.PI / 2;
-    waveFloor.position.y = -0.6;
-    scene.add(waveFloor);
-
-    // 建立內建骨架角色（Spine -> Neck -> Head）
-    function createBuiltInRig() {
-      const root = new THREE.Group();
-      root.name = "WeeRigRoot";
-
-      const spine = new THREE.Bone();
-      spine.name = "Spine";
-      spine.position.set(0, 0, 0);
-
-      const neck = new THREE.Bone();
-      neck.name = "Neck";
-      neck.position.set(0, 0.65, 0);
-
-      const head = new THREE.Bone();
-      head.name = "Head";
-      head.position.set(0, 0.45, 0);
-
-      spine.add(neck);
-      neck.add(head);
-
-      const bones = [spine, neck, head];
-      const skeleton = new THREE.Skeleton(bones);
-
-      const bodyGeo = new THREE.CapsuleGeometry(0.28, 1.1, 8, 16);
-      bodyGeo.translate(0, 0.55, 0);
-      const posAttr = bodyGeo.attributes.position;
-      const skinIndices = [];
-      const skinWeights = [];
-
-      for (let i = 0; i < posAttr.count; i++) {
-        const y = posAttr.getY(i);
-        if (y < 0.55) {
-          skinIndices.push(0, 1, 0, 0);
-          skinWeights.push(0.8, 0.2, 0, 0);
-        } else if (y < 1.05) {
-          skinIndices.push(1, 2, 0, 0);
-          skinWeights.push(0.7, 0.3, 0, 0);
-        } else {
-          skinIndices.push(2, 1, 0, 0);
-          skinWeights.push(0.9, 0.1, 0, 0);
-        }
-      }
-
-      bodyGeo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndices, 4));
-      bodyGeo.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeights, 4));
-
-      const bodyMat = new THREE.MeshStandardMaterial({
-        color: 0x2e92a2,
-        roughness: 0.4,
-        metalness: 0.1
-      });
-
-      const skinnedMesh = new THREE.SkinnedMesh(bodyGeo, bodyMat);
-      skinnedMesh.name = "WeeSkinnedBody";
-      skinnedMesh.add(spine);
-      skinnedMesh.bind(skeleton);
-      root.add(skinnedMesh);
-
-      const breatheClip = new THREE.AnimationClip("breathe", 2, [
-        new THREE.NumberKeyframeTrack(".position[y]", [0, 1, 2], [0, 0.14, 0]),
-        new THREE.NumberKeyframeTrack("Neck.rotation[z]", [0, 1, 2], [-0.05, 0.05, -0.05])
-      ]);
-
-      return { root, clips: [breatheClip] };
-    }
-
-    let activeModel = null;
-    let activeMixer = null;
-    let skeletonHelper = null;
-    let clones = [];
-    let monthAverageProgress = getCurrentMonthAverage();
-
-    function refreshBoneList(modelRoot) {
-      const skinned = modelRoot?.getObjectByProperty("type", "SkinnedMesh");
-      const bones = skinned?.skeleton?.bones || [];
-      boneSelect.innerHTML = "";
-      bones.forEach(bone => {
-        const opt = document.createElement("option");
-        opt.value = bone.name;
-        opt.textContent = bone.name || "(未命名骨架)";
-        boneSelect.appendChild(opt);
-      });
-      if (!bones.length) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "此模型無骨架";
-        boneSelect.appendChild(opt);
-      }
-    }
-
-    function clearClones() {
-      clones.forEach(entry => {
-        entry.mixer.stopAllAction();
-        entry.mixer.uncacheRoot(entry.object);
-        scene.remove(entry.object);
-      });
-      clones = [];
-    }
-
-    function mountAnimatedModel(modelRoot, clips = []) {
-      clearClones();
-      if (activeMixer) {
-        activeMixer.stopAllAction();
-        if (activeModel) activeMixer.uncacheRoot(activeModel);
-      }
-      if (activeModel) {
-        scene.remove(activeModel);
-      }
-      if (skeletonHelper) {
-        scene.remove(skeletonHelper);
-        skeletonHelper = null;
-      }
-
-      activeModel = modelRoot;
-      scene.add(activeModel);
-
-      skeletonHelper = new THREE.SkeletonHelper(activeModel);
-      skeletonHelper.visible = false;
-      scene.add(skeletonHelper);
-
-      refreshBoneList(activeModel);
-
-      activeMixer = new THREE.AnimationMixer(activeModel);
-      if (clips.length > 0) {
-        activeMixer.clipAction(clips[0]).play();
-      }
-    }
-
-    const initialRig = createBuiltInRig();
-    mountAnimatedModel(initialRig.root, initialRig.clips);
-
-    toggleSkeletonBtn.addEventListener("click", () => {
-      if (!skeletonHelper) return;
-      skeletonHelper.visible = !skeletonHelper.visible;
+    const baseCoreMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      roughness: 0.35,
+      metalness: 0.15
+    });
+    const progressRingMat = new THREE.MeshStandardMaterial({
+      color: 0x22c55e,
+      roughness: 0.35,
+      metalness: 0.2
     });
 
-    spawnCloneBtn.addEventListener("click", () => {
-      if (!activeModel) return;
-      const cloned = SkeletonUtils.clone(activeModel);
-      const offsetIndex = clones.length + 1;
-      cloned.position.x = offsetIndex * 1.15;
-      scene.add(cloned);
+    const coreMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 1), baseCoreMat);
+    coreMesh.position.y = 1.05;
+    coreMesh.name = "TaskProgressCore";
 
-      const cloneMixer = new THREE.AnimationMixer(cloned);
-      const clip = activeMixer?._actions?.[0]?.getClip();
-      if (clip) {
-        cloneMixer.clipAction(clip).play();
+    const progressRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.075, 16, 48), progressRingMat);
+    progressRing.position.y = 1.05;
+    progressRing.name = "MonthProgressRing";
+
+    boardRigGroup.add(coreMesh, progressRing);
+
+    const spinTrack = new THREE.NumberKeyframeTrack(".rotation[y]", [0, 4], [0, Math.PI * 2]);
+    const pulseTrack = new THREE.NumberKeyframeTrack(".position[y]", [0, 2, 4], [0.95, 1.22, 0.95]);
+    const taskClip = new THREE.AnimationClip("taskBoardCycle", 4, [spinTrack, pulseTrack]);
+
+    const mixer = new THREE.AnimationMixer(boardRigGroup);
+    const boardAction = mixer.clipAction(taskClip);
+    boardAction.play();
+
+    let boardState = {
+      average: 53,
+      filter: "all",
+      selectedProgress: 45,
+      selectedStatus: "doing",
+      hasReview: false,
+      boost: 0,
+      paceMode: "month-avg",
+      wireframe: false,
+      focusPulse: 0
+    };
+
+    const extraTaskNodes = [];
+
+    function computeEffectiveProgress() {
+      const raw = Number.isFinite(boardState.selectedProgress)
+        ? boardState.selectedProgress
+        : boardState.average;
+      return Math.max(0, Math.min(100, raw + boardState.boost));
+    }
+
+    function computePaceScale() {
+      const effective = computeEffectiveProgress();
+      let baseScale = 0.45 + (effective / 100) * 1.35;
+      if (boardState.paceMode === "sprint") {
+        baseScale *= 1.45;
+      } else if (boardState.paceMode === "review") {
+        baseScale *= 0.55;
       }
-      clones.push({ object: cloned, mixer: cloneMixer });
-    });
+      if (boardState.filter === "done") {
+        baseScale *= 1.15;
+      }
+      return Math.max(0.2, Math.min(2.6, baseScale));
+    }
 
-    resetRigBtn.addEventListener("click", () => {
-      boneYawRange.value = "0";
-      const fresh = createBuiltInRig();
-      mountAnimatedModel(fresh.root, fresh.clips);
-    });
+    function refreshBoardVisuals() {
+      const effective = computeEffectiveProgress();
+      const pace = computePaceScale();
+      boardAction.timeScale = pace;
 
-    const gltfLoader = new GLTFLoader();
+      baseCoreMat.wireframe = boardState.wireframe;
+      progressRingMat.wireframe = boardState.wireframe;
 
-    async function loadGltfFromSource(urlOrObjectUrl) {
-      try {
-        statusEl.textContent = "載入 glTF 模型中...";
-        const gltf = await gltfLoader.loadAsync(urlOrObjectUrl);
-        mountAnimatedModel(gltf.scene, gltf.animations || []);
-        statusEl.textContent = `${useWebGPU ? "WebGPURenderer + TSL" : "WebGLRenderer"}（已載入 glTF，共 ${gltf.animations?.length || 0} 段動畫）`;
-      } catch (err) {
-        console.error("glTF 載入失敗：", err);
-        statusEl.textContent = "glTF 載入失敗，請確認路徑或檔案格式。";
+      if (boardState.selectedStatus === "done" || effective >= 100) {
+        progressRingMat.color.setHex(0x22c55e);
+      } else if (boardState.hasReview) {
+        progressRingMat.color.setHex(0xf59e0b);
+      } else {
+        progressRingMat.color.setHex(0x38bdf8);
+      }
+
+      statusEl.textContent =
+        `${useWebGPU ? "WebGPU + TSL" : "WebGL"} ｜ 任務進度 ${effective}% ｜ 節奏倍率 ${pace.toFixed(2)}x`;
+    }
+
+    function clearExtraNodes() {
+      while (extraTaskNodes.length) {
+        const node = extraTaskNodes.pop();
+        scene.remove(node);
       }
     }
 
-    gltfFileInput.addEventListener("change", async () => {
-      const file = gltfFileInput.files?.[0];
-      if (!file) return;
-      const blobUrl = URL.createObjectURL(file);
-      await loadGltfFromSource(blobUrl);
-      URL.revokeObjectURL(blobUrl);
+    function resetBoardRig() {
+      boardAction.reset();
+      boardAction.timeScale = computePaceScale();
+      boardAction.play();
+      clearExtraNodes();
+      boardRigGroup.position.set(0, 0, 0);
+      boardRigGroup.rotation.set(0, 0, 0);
+      boostRangeEl.value = "0";
+      boardState.boost = 0;
+      boardState.focusPulse = 1;
+      refreshBoardVisuals();
+    }
+
+    taskSelectEl.addEventListener("change", () => {
+      boardState.focusPulse = 1;
     });
 
-    loadGltfUrlBtn.addEventListener("click", async () => {
-      const url = gltfUrlInput.value.trim();
-      if (!url) return;
-      await loadGltfFromSource(url);
+    paceSelectEl.addEventListener("change", () => {
+      boardState.paceMode = paceSelectEl.value;
+      refreshBoardVisuals();
     });
 
-    window.addEventListener("wee:progresschange", event => {
-      monthAverageProgress = Number(event.detail?.average) || 0;
+    boostRangeEl.addEventListener("input", () => {
+      boardState.boost = Number(boostRangeEl.value) || 0;
+      refreshBoardVisuals();
+    });
+
+    toggleWireframeBtn.addEventListener("click", () => {
+      boardState.wireframe = !boardState.wireframe;
+      refreshBoardVisuals();
+    });
+
+    spawnTaskNodeBtn.addEventListener("click", () => {
+      if (extraTaskNodes.length >= 4) clearExtraNodes();
+      const index = extraTaskNodes.length + 1;
+      const clone = SkeletonUtils.clone(boardRigGroup);
+      const side = index % 2 === 1 ? 1 : -1;
+      const step = Math.ceil(index / 2);
+      clone.scale.setScalar(0.55);
+      clone.position.set(side * step * 1.45, -0.15 * step, -0.4 * step);
+      scene.add(clone);
+      extraTaskNodes.push(clone);
+    });
+
+    focusSelectedTaskBtn.addEventListener("click", () => {
+      boardState.focusPulse = 1;
+      boardAction.reset();
+      boardAction.play();
+      refreshBoardVisuals();
+    });
+
+    resetBoardAnimBtn.addEventListener("click", () => {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(boardRigGroup);
+      resetBoardRig();
+    });
+
+    window.addEventListener("wee:boardchange", event => {
+      const detail = event.detail || {};
+      if (typeof detail.average === "number") {
+        boardState.average = detail.average;
+      }
+      if (typeof detail.filter === "string") {
+        boardState.filter = detail.filter;
+      }
+      if (detail.selectedTask) {
+        boardState.selectedProgress = Number(detail.selectedTask.completedProgress) || 0;
+        boardState.selectedStatus = detail.selectedTask.status || "doing";
+        boardState.hasReview = Boolean((detail.selectedTask.reviewReason || "").trim());
+      } else {
+        boardState.selectedProgress = boardState.average;
+        boardState.selectedStatus = "doing";
+        boardState.hasReview = false;
+      }
+      refreshBoardVisuals();
     });
 
     window.addEventListener("wee:themechange", event => {
-      const theme = event.detail?.theme;
+      const theme = event.detail && event.detail.theme;
       const darkThemes = ["dark", "dimmed", "nord", "dracula", "catppuccin", "monokai-pro"];
-      scene.background = new THREE.Color(darkThemes.includes(theme) ? 0x111418 : 0xeef4ff);
+      scene.background = new THREE.Color(darkThemes.includes(theme) ? 0x111418 : 0xeef2f6);
+    });
+
+    window.addEventListener("resize", () => {
+      const w = stageEl.clientWidth || 640;
+      const h = stageEl.clientHeight || 290;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
     });
 
     const timer = new THREE.Timer();
@@ -1422,49 +1388,29 @@
     function animate() {
       timer.update();
       const delta = timer.getDelta();
-      const elapsed = timer.getElapsed();
+      mixer.update(delta);
 
-      const progressFactor = Math.max(0.25, monthAverageProgress / 100);
-      if (activeMixer) {
-        activeMixer.timeScale = 0.7 + progressFactor * 1.1;
-        activeMixer.update(delta);
+      const effective = computeEffectiveProgress();
+      const targetScale = 0.72 + (effective / 100) * 0.52;
+      const nextScale = THREE.MathUtils.damp(coreMesh.scale.x, targetScale, 5, delta);
+      coreMesh.scale.setScalar(nextScale);
+
+      if (boardState.focusPulse > 0.001) {
+        boardState.focusPulse = THREE.MathUtils.damp(boardState.focusPulse, 0, 6, delta);
+        progressRing.rotation.z = boardState.focusPulse * 0.5;
+      } else {
+        progressRing.rotation.z = 0;
       }
 
-      clones.forEach(entry => {
-        entry.mixer.timeScale = 0.7 + progressFactor * 1.1;
-        entry.mixer.update(delta);
-      });
-
-      // 骨架程式化控制必須在 mixer.update() 之後執行，避免被 Clip 覆蓋
-      if (activeModel && boneSelect.value) {
-        const skinned = activeModel.getObjectByProperty("type", "SkinnedMesh");
-        const targetBone = skinned?.skeleton?.bones?.find(b => b.name === boneSelect.value);
-        if (targetBone) {
-          const manualYaw = THREE.MathUtils.degToRad(Number(boneYawRange.value) || 0);
-          targetBone.rotation.y = manualYaw + Math.sin(elapsed * 2) * 0.15;
-        }
-      }
-
-      if (!useWebGPU) {
-        waveFloor.position.y = -0.6 + Math.sin(elapsed * 2) * 0.04;
-      }
-
-      controls.update();
       renderer.render(scene, camera);
     }
 
+    refreshBoardVisuals();
+    window.dispatchEvent(new Event("wee:boardchange"));
     renderer.setAnimationLoop(animate);
-
-    window.addEventListener("resize", () => {
-      const { width, height } = getStageSize();
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-    });
   </script>
 </body>
-</html>
-    saveAndRender();
+</html>AndRender();
   </script>
 </body>
 </html>
