@@ -394,7 +394,7 @@
     .stage-wrap {
       position: relative;
       width: 100%;
-      height: 290px;
+      height: 270px;
       border-radius: 16px;
       border: 1.5px solid var(--border-color);
       overflow: hidden;
@@ -408,18 +408,11 @@
       height: 100%;
     }
 
-    .board-anim-grid {
+    .focus-controls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: 2fr 1fr auto;
       gap: 12px;
       align-items: end;
-    }
-
-    .board-anim-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
     }
 
     .form-grid {
@@ -652,18 +645,20 @@
       }
 
       .stats,
+      .focus-controls,
       .form-grid,
       .form-notes {
         grid-template-columns: 1fr;
       }
 
+      .focus-controls button,
+      .form-submit button {
+        width: 100%;
+      }
+
       .form-notes,
       .form-submit {
         grid-column: auto;
-      }
-
-      .form-submit button {
-        width: 100%;
       }
 
       .panel {
@@ -709,35 +704,22 @@
       <div class="stat-card"><div class="stat-label">當月平均進度</div><div class="stat-value" id="monthProgress">0%</div></div>
     </section>
 
-    <section class="panel" aria-label="看板任務 3D 進度動畫面板">
+    <section class="panel" aria-label="目前任務球與當月進度環">
       <div class="panel-header">
-        <h2 class="panel-title">看板任務 3D 進度動畫面板</h2>
-        <span class="panel-meta" id="boardAnimStatus">同步看板進度中...</span>
+        <h2 class="panel-title">目前任務球 × 當月進度環</h2>
+        <span class="panel-meta" id="taskBallStatus">目前任務進度 45% ｜ 當月進度環 53%</span>
       </div>
       <div class="stage-wrap" id="threeStage"></div>
-      <div class="board-anim-grid">
+      <div class="focus-controls">
         <div>
-          <label for="taskNodeSelect">對應看板任務</label>
-          <select id="taskNodeSelect"></select>
+          <label for="currentTaskSelect">目前任務</label>
+          <select id="currentTaskSelect"></select>
         </div>
         <div>
-          <label for="taskPaceSelect">任務節奏模式</label>
-          <select id="taskPaceSelect">
-            <option value="month-avg">跟隨當月平均進度</option>
-            <option value="sprint">已完成加速衝刺</option>
-            <option value="review">檢討原因慢速檢視</option>
-          </select>
+          <label for="progressAdjustRange">進度微調（%）</label>
+          <input id="progressAdjustRange" type="range" min="-25" max="25" step="5" value="0" />
         </div>
-        <div>
-          <label for="taskBoostRange">任務進度微調偏移（%）</label>
-          <input id="taskBoostRange" type="range" min="-25" max="25" step="5" value="0" />
-        </div>
-      </div>
-      <div class="board-anim-actions">
-        <button type="button" class="secondary" id="toggleWireframeBtn">切換任務骨架線框</button>
-        <button type="button" class="secondary" id="spawnTaskNodeBtn">新增任務節點分身</button>
-        <button type="button" class="secondary" id="focusSelectedTaskBtn">聚焦選定任務節點</button>
-        <button type="button" class="secondary" id="resetBoardAnimBtn">重設看板動畫狀態</button>
+        <button type="button" id="focusCurrentTaskBtn">聚焦目前任務</button>
       </div>
     </section>
 
@@ -909,7 +891,7 @@
     const monthInput = document.getElementById("monthInput");
     const monthFilter = document.getElementById("monthFilter");
     const tableBody = document.getElementById("tableBody");
-    const taskNodeSelect = document.getElementById("taskNodeSelect");
+    const currentTaskSelect = document.getElementById("currentTaskSelect");
 
     monthInput.value = thisMonth;
     monthFilter.value = thisMonth;
@@ -934,34 +916,25 @@
       return Math.round(monthItems.reduce((sum, item) => sum + item.completedProgress, 0) / monthItems.length);
     }
 
-    function syncTaskSelector() {
-      if (!taskNodeSelect) return;
-      const previousId = taskNodeSelect.value;
-      const visibleTasks = items.filter(
-        item =>
-          (currentFilter === "all" || item.status === currentFilter) &&
-          (!monthFilter.value || item.month === monthFilter.value)
-      );
-      const sourceList = visibleTasks.length ? visibleTasks : items;
-      taskNodeSelect.innerHTML = sourceList
+    function syncCurrentTaskSelect() {
+      const prevId = currentTaskSelect.value;
+      const monthItems = getMonthItems();
+      const pool = monthItems.length ? monthItems : items;
+      currentTaskSelect.innerHTML = pool
         .map(item => `<option value="${item.id}">${escapeHtml(item.title)}（${item.completedProgress}%）</option>`)
         .join("");
-      if (sourceList.some(item => String(item.id) === previousId)) {
-        taskNodeSelect.value = previousId;
+      if (pool.some(item => String(item.id) === prevId)) {
+        currentTaskSelect.value = prevId;
       }
     }
 
-    function dispatchBoardSync() {
-      const monthItems = getMonthItems();
-      const average = getCurrentMonthAverage();
-      const selectedTask = items.find(item => String(item.id) === taskNodeSelect.value) || monthItems[0] || items[0] || null;
+    function dispatchTaskSync() {
+      const monthAverage = getCurrentMonthAverage();
+      const selectedTask = items.find(item => String(item.id) === currentTaskSelect.value) || getMonthItems()[0] || items[0] || null;
       window.dispatchEvent(
         new CustomEvent("wee:boardchange", {
           detail: {
-            average,
-            month: monthFilter.value || thisMonth,
-            filter: currentFilter,
-            monthCount: monthItems.length,
+            monthAverage,
             selectedTask
           }
         })
@@ -976,8 +949,8 @@
       }
       renderStats();
       renderTable();
-      syncTaskSelector();
-      dispatchBoardSync();
+      syncCurrentTaskSelect();
+      dispatchTaskSync();
     }
 
     function renderStats() {
@@ -1069,16 +1042,14 @@
           btn.setAttribute("aria-pressed", String(btn === button));
         });
         renderTable();
-        syncTaskSelector();
-        dispatchBoardSync();
       });
     });
 
     monthFilter.addEventListener("change", () => {
       renderStats();
       renderTable();
-      syncTaskSelector();
-      dispatchBoardSync();
+      syncCurrentTaskSelect();
+      dispatchTaskSync();
     });
 
     document.getElementById("resetSampleBtn").addEventListener("click", () => {
@@ -1086,8 +1057,8 @@
       saveAndRender();
     });
 
-    taskNodeSelect.addEventListener("change", () => {
-      dispatchBoardSync();
+    currentTaskSelect.addEventListener("change", () => {
+      dispatchTaskSync();
     });
 
     tableBody.addEventListener("input", event => {
@@ -1134,49 +1105,34 @@
 
     renderStats();
     renderTable();
-    syncTaskSelector();
+    syncCurrentTaskSelect();
   </script>
 
   <script type="module">
     import * as THREE from "three";
-    import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 
     const stageEl = document.getElementById("threeStage");
-    const statusEl = document.getElementById("boardAnimStatus");
-    const taskSelectEl = document.getElementById("taskNodeSelect");
-    const paceSelectEl = document.getElementById("taskPaceSelect");
-    const boostRangeEl = document.getElementById("taskBoostRange");
-    const toggleWireframeBtn = document.getElementById("toggleWireframeBtn");
-    const spawnTaskNodeBtn = document.getElementById("spawnTaskNodeBtn");
-    const focusSelectedTaskBtn = document.getElementById("focusSelectedTaskBtn");
-    const resetBoardAnimBtn = document.getElementById("resetBoardAnimBtn");
+    const statusEl = document.getElementById("taskBallStatus");
+    const adjustRangeEl = document.getElementById("progressAdjustRange");
+    const focusBtnEl = document.getElementById("focusCurrentTaskBtn");
 
-    let useWebGPU = false;
     let renderer = null;
-    let tslOscSine = null;
-    let tslTime = null;
-
     if (navigator.gpu) {
       try {
         const webgpuMod = await import("three/webgpu");
-        const tslMod = await import("three/tsl");
         const gpuRenderer = new webgpuMod.WebGPURenderer({ antialias: true });
         await gpuRenderer.init();
         renderer = gpuRenderer;
-        tslOscSine = tslMod.oscSine;
-        tslTime = tslMod.time;
-        useWebGPU = true;
       } catch (_) {
         renderer = null;
       }
     }
-
     if (!renderer) {
       renderer = new THREE.WebGLRenderer({ antialias: true });
     }
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(stageEl.clientWidth || 640, stageEl.clientHeight || 290);
+    renderer.setSize(stageEl.clientWidth || 640, stageEl.clientHeight || 270);
     stageEl.innerHTML = "";
     stageEl.appendChild(renderer.domElement);
 
@@ -1184,188 +1140,89 @@
     scene.background = new THREE.Color(0x111418);
 
     const camera = new THREE.PerspectiveCamera(
-      48,
-      (stageEl.clientWidth || 640) / (stageEl.clientHeight || 290),
+      46,
+      (stageEl.clientWidth || 640) / (stageEl.clientHeight || 270),
       0.1,
       100
     );
-    camera.position.set(0, 1.45, 4.4);
-    camera.lookAt(0, 0.85, 0);
+    camera.position.set(0, 1.25, 4.1);
+    camera.lookAt(0, 1.0, 0);
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
     keyLight.position.set(3, 5, 3);
     const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.4);
     scene.add(keyLight, hemiLight);
 
-    const boardRigGroup = new THREE.Group();
-    scene.add(boardRigGroup);
+    const rigGroup = new THREE.Group();
+    scene.add(rigGroup);
 
-    const baseCoreMat = new THREE.MeshStandardMaterial({
+    const taskBallMat = new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
-      roughness: 0.35,
+      roughness: 0.3,
       metalness: 0.15
     });
-    const progressRingMat = new THREE.MeshStandardMaterial({
+    const monthRingMat = new THREE.MeshStandardMaterial({
       color: 0x22c55e,
       roughness: 0.35,
       metalness: 0.2
     });
 
-    const coreMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 1), baseCoreMat);
-    coreMesh.position.y = 1.05;
-    coreMesh.name = "TaskProgressCore";
+    const taskBall = new THREE.Mesh(new THREE.SphereGeometry(0.58, 32, 24), taskBallMat);
+    taskBall.position.y = 1.0;
 
-    const progressRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.075, 16, 48), progressRingMat);
-    progressRing.position.y = 1.05;
-    progressRing.name = "MonthProgressRing";
+    const monthRing = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.075, 16, 48), monthRingMat);
+    monthRing.position.y = 1.0;
 
-    boardRigGroup.add(coreMesh, progressRing);
+    rigGroup.add(taskBall, monthRing);
 
     const spinTrack = new THREE.NumberKeyframeTrack(".rotation[y]", [0, 4], [0, Math.PI * 2]);
-    const pulseTrack = new THREE.NumberKeyframeTrack(".position[y]", [0, 2, 4], [0.95, 1.22, 0.95]);
-    const taskClip = new THREE.AnimationClip("taskBoardCycle", 4, [spinTrack, pulseTrack]);
+    const clip = new THREE.AnimationClip("taskBallOrbit", 4, [spinTrack]);
+    const mixer = new THREE.AnimationMixer(rigGroup);
+    const action = mixer.clipAction(clip);
+    action.play();
 
-    const mixer = new THREE.AnimationMixer(boardRigGroup);
-    const boardAction = mixer.clipAction(taskClip);
-    boardAction.play();
-
-    let boardState = {
-      average: 53,
-      filter: "all",
-      selectedProgress: 45,
-      selectedStatus: "doing",
-      hasReview: false,
-      boost: 0,
-      paceMode: "month-avg",
-      wireframe: false,
+    const state = {
+      taskProgress: 45,
+      monthAverage: 53,
+      adjustOffset: 0,
       focusPulse: 0
     };
 
-    const extraTaskNodes = [];
-
-    function computeEffectiveProgress() {
-      const raw = Number.isFinite(boardState.selectedProgress)
-        ? boardState.selectedProgress
-        : boardState.average;
-      return Math.max(0, Math.min(100, raw + boardState.boost));
+    function getAdjustedTaskProgress() {
+      return Math.max(0, Math.min(100, state.taskProgress + state.adjustOffset));
     }
 
-    function computePaceScale() {
-      const effective = computeEffectiveProgress();
-      let baseScale = 0.45 + (effective / 100) * 1.35;
-      if (boardState.paceMode === "sprint") {
-        baseScale *= 1.45;
-      } else if (boardState.paceMode === "review") {
-        baseScale *= 0.55;
-      }
-      if (boardState.filter === "done") {
-        baseScale *= 1.15;
-      }
-      return Math.max(0.2, Math.min(2.6, baseScale));
+    function updateHud() {
+      const adjusted = getAdjustedTaskProgress();
+      action.timeScale = 0.4 + (adjusted / 100) * 1.4;
+      taskBallMat.color.setHex(adjusted >= 100 ? 0x22c55e : 0x38bdf8);
+      monthRingMat.color.setHex(state.monthAverage >= 80 ? 0x22c55e : 0x60a5fa);
+      statusEl.textContent = `目前任務進度 ${adjusted}% ｜ 當月進度環 ${state.monthAverage}%`;
     }
 
-    function refreshBoardVisuals() {
-      const effective = computeEffectiveProgress();
-      const pace = computePaceScale();
-      boardAction.timeScale = pace;
-
-      baseCoreMat.wireframe = boardState.wireframe;
-      progressRingMat.wireframe = boardState.wireframe;
-
-      if (boardState.selectedStatus === "done" || effective >= 100) {
-        progressRingMat.color.setHex(0x22c55e);
-      } else if (boardState.hasReview) {
-        progressRingMat.color.setHex(0xf59e0b);
-      } else {
-        progressRingMat.color.setHex(0x38bdf8);
-      }
-
-      statusEl.textContent =
-        `${useWebGPU ? "WebGPU + TSL" : "WebGL"} ｜ 任務進度 ${effective}% ｜ 節奏倍率 ${pace.toFixed(2)}x`;
-    }
-
-    function clearExtraNodes() {
-      while (extraTaskNodes.length) {
-        const node = extraTaskNodes.pop();
-        scene.remove(node);
-      }
-    }
-
-    function resetBoardRig() {
-      boardAction.reset();
-      boardAction.timeScale = computePaceScale();
-      boardAction.play();
-      clearExtraNodes();
-      boardRigGroup.position.set(0, 0, 0);
-      boardRigGroup.rotation.set(0, 0, 0);
-      boostRangeEl.value = "0";
-      boardState.boost = 0;
-      boardState.focusPulse = 1;
-      refreshBoardVisuals();
-    }
-
-    taskSelectEl.addEventListener("change", () => {
-      boardState.focusPulse = 1;
+    adjustRangeEl.addEventListener("input", () => {
+      state.adjustOffset = Number(adjustRangeEl.value) || 0;
+      updateHud();
     });
 
-    paceSelectEl.addEventListener("change", () => {
-      boardState.paceMode = paceSelectEl.value;
-      refreshBoardVisuals();
-    });
-
-    boostRangeEl.addEventListener("input", () => {
-      boardState.boost = Number(boostRangeEl.value) || 0;
-      refreshBoardVisuals();
-    });
-
-    toggleWireframeBtn.addEventListener("click", () => {
-      boardState.wireframe = !boardState.wireframe;
-      refreshBoardVisuals();
-    });
-
-    spawnTaskNodeBtn.addEventListener("click", () => {
-      if (extraTaskNodes.length >= 4) clearExtraNodes();
-      const index = extraTaskNodes.length + 1;
-      const clone = SkeletonUtils.clone(boardRigGroup);
-      const side = index % 2 === 1 ? 1 : -1;
-      const step = Math.ceil(index / 2);
-      clone.scale.setScalar(0.55);
-      clone.position.set(side * step * 1.45, -0.15 * step, -0.4 * step);
-      scene.add(clone);
-      extraTaskNodes.push(clone);
-    });
-
-    focusSelectedTaskBtn.addEventListener("click", () => {
-      boardState.focusPulse = 1;
-      boardAction.reset();
-      boardAction.play();
-      refreshBoardVisuals();
-    });
-
-    resetBoardAnimBtn.addEventListener("click", () => {
-      mixer.stopAllAction();
-      mixer.uncacheRoot(boardRigGroup);
-      resetBoardRig();
+    focusBtnEl.addEventListener("click", () => {
+      state.focusPulse = 1;
+      action.reset();
+      action.play();
+      updateHud();
     });
 
     window.addEventListener("wee:boardchange", event => {
       const detail = event.detail || {};
-      if (typeof detail.average === "number") {
-        boardState.average = detail.average;
-      }
-      if (typeof detail.filter === "string") {
-        boardState.filter = detail.filter;
+      if (typeof detail.monthAverage === "number") {
+        state.monthAverage = detail.monthAverage;
       }
       if (detail.selectedTask) {
-        boardState.selectedProgress = Number(detail.selectedTask.completedProgress) || 0;
-        boardState.selectedStatus = detail.selectedTask.status || "doing";
-        boardState.hasReview = Boolean((detail.selectedTask.reviewReason || "").trim());
+        state.taskProgress = Number(detail.selectedTask.completedProgress) || 0;
       } else {
-        boardState.selectedProgress = boardState.average;
-        boardState.selectedStatus = "doing";
-        boardState.hasReview = false;
+        state.taskProgress = state.monthAverage;
       }
-      refreshBoardVisuals();
+      updateHud();
     });
 
     window.addEventListener("wee:themechange", event => {
@@ -1376,7 +1233,7 @@
 
     window.addEventListener("resize", () => {
       const w = stageEl.clientWidth || 640;
-      const h = stageEl.clientHeight || 290;
+      const h = stageEl.clientHeight || 270;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -1390,27 +1247,26 @@
       const delta = timer.getDelta();
       mixer.update(delta);
 
-      const effective = computeEffectiveProgress();
-      const targetScale = 0.72 + (effective / 100) * 0.52;
-      const nextScale = THREE.MathUtils.damp(coreMesh.scale.x, targetScale, 5, delta);
-      coreMesh.scale.setScalar(nextScale);
+      const adjusted = getAdjustedTaskProgress();
+      const targetScale = 0.68 + (adjusted / 100) * 0.52;
+      taskBall.scale.setScalar(THREE.MathUtils.damp(taskBall.scale.x, targetScale, 5, delta));
 
-      if (boardState.focusPulse > 0.001) {
-        boardState.focusPulse = THREE.MathUtils.damp(boardState.focusPulse, 0, 6, delta);
-        progressRing.rotation.z = boardState.focusPulse * 0.5;
+      const ringScale = 0.78 + (state.monthAverage / 100) * 0.36;
+      monthRing.scale.setScalar(THREE.MathUtils.damp(monthRing.scale.x, ringScale, 4, delta));
+
+      if (state.focusPulse > 0.001) {
+        state.focusPulse = THREE.MathUtils.damp(state.focusPulse, 0, 6, delta);
+        monthRing.rotation.z = state.focusPulse * 0.45;
       } else {
-        progressRing.rotation.z = 0;
+        monthRing.rotation.z = 0;
       }
 
       renderer.render(scene, camera);
     }
 
-    refreshBoardVisuals();
+    updateHud();
     window.dispatchEvent(new Event("wee:boardchange"));
     renderer.setAnimationLoop(animate);
-  </script>
-</body>
-</html>AndRender();
   </script>
 </body>
 </html>
